@@ -38,6 +38,26 @@ select,input[type=number],input[type=text]{min-height:40px;padding:4px 8px;borde
 .mast{background:var(--paper);border-bottom:3px double var(--rule);padding:14px max(3vw,14px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
 .mast h1{font-size:clamp(26px,3.4vw,36px)}
 .mast .sub{font-size:13.5px;color:var(--mut);margin-top:4px}
+.mright{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+#manBtn{min-height:40px;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:15px}
+.foot{max-width:1500px;margin:6px auto 22px;padding:12px max(2vw,12px) 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut);line-height:1.7}
+.foot a{color:var(--pen)}
+#man{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.35);display:flex;justify-content:flex-end}
+#man[hidden]{display:none}
+.manbox{background:var(--paper);width:min(780px,100vw);height:100%;display:flex;flex-direction:column;border-left:2px solid var(--rule)}
+.manhead{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:3px double var(--rule)}
+.manhead h2{font-size:22px}
+.mantoc{display:flex;flex-wrap:wrap;gap:4px;padding:8px 18px;border-bottom:1px solid var(--line);background:var(--soft)}
+.mantoc button{min-height:32px;padding:0 9px;font-size:13px;background:var(--paper);color:var(--pen);border:1px solid var(--line)}
+.manbody{flex:1;min-height:0;overflow:auto;padding:6px 22px 40px;font-size:15px;line-height:1.7}
+.manbody h3{font-size:19px;margin:22px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--rule)}
+.manbody h3::before{content:"□ ";font-family:"IBM Plex Sans KR";font-weight:400}
+.manbody h4{font-size:15.5px;margin:12px 0 2px}
+.manbody li{margin:3px 0}.manbody ol,.manbody ul{padding-left:22px;margin:6px 0}
+.manbody .tip{background:var(--soft);border-left:3px solid var(--pen);padding:6px 10px;font-size:14px}
+.manbody dt{font-weight:700;margin-top:8px}.manbody dd{margin:2px 0 0 0;color:var(--ink)}
+.manbody section{scroll-margin-top:8px}
+body.tmode .mright #flow{display:none}
 .gyul{display:grid;grid-template-columns:repeat(5,64px);border:1.5px solid var(--rule)}
 .gyul span{border-left:1px solid var(--rule);text-align:center;font-size:12.5px}
 .gyul span:first-child{border-left:0}
@@ -48,7 +68,8 @@ select,input[type=number],input[type=text]{min-height:40px;padding:4px 8px;borde
 </style>
 <header class="mast">
   <div><h1>학급 분반 도우미</h1><p class="sub">분반 기준 자료(서식 1)를 넣으면 서식 2·3·4·5가 나옵니다. 자료는 이 화면 밖으로 나가지 않습니다.</p></div>
-  <div class="gyul" id="flow" aria-label="진행 단계"><span class="on"><b>설정</b><i></i></span><span><b>자료</b><i></i></span><span><b>조건</b><i></i></span><span><b>분반</b><i></i></span><span><b>확정</b><i></i></span></div>
+  <div class="mright"><button class="ghost" id="manBtn" aria-haspopup="dialog">사용 매뉴얼</button>
+  <div class="gyul" id="flow" aria-label="진행 단계"><span class="on"><b>설정</b><i></i></span><span><b>자료</b><i></i></span><span><b>조건</b><i></i></span><span><b>분반</b><i></i></span><span><b>확정</b><i></i></span></div></div>
 </header>
 
 <style>
@@ -181,6 +202,7 @@ table.lst input[type=text]{min-height:34px;width:100%;min-width:140px;font-size:
 .opts label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dotted var(--line);font-size:14.5px}
 .opts input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--pen)}
 .opts .fg{margin-top:10px;max-width:520px}
+.opts .fg input{width:100%;min-width:0}
 .balbox{border:1px solid var(--rule);padding:10px 12px;margin:10px 0}
 .balbox h4{margin:0 0 6px;font-family:"Nanum Myeongjo",serif;font-size:16px}
 .balbox h4 small{font-family:"IBM Plex Sans KR";font-weight:400;font-size:12.5px;color:var(--mut)}
@@ -405,6 +427,135 @@ body.tmode .desk,body.tmode #flow{display:none}
 .done{color:var(--pen);font-weight:700}
 </style>
 <main class="tview" id="tview" hidden></main>
+<div id="man" hidden role="dialog" aria-modal="true" aria-labelledby="manTitle">
+ <div class="manbox">
+  <div class="manhead"><h2 id="manTitle">사용 매뉴얼</h2><button class="ghost" id="manX">닫기</button></div>
+  <nav class="mantoc" aria-label="매뉴얼 목차">
+   <button data-jump="m-start">시작 순서</button><button data-jump="m-set">기본 설정</button><button data-jump="m-data">자료 넣기</button><button data-jump="m-cond">배정 조건</button><button data-jump="m-rule">배정 원칙</button><button data-jump="m-res">결과·옮기기</button><button data-jump="m-stat">점검 통계</button><button data-jump="m-hub">제출함 (학년부장)</button><button data-jump="m-teacher">담임 선생님 화면</button><button data-jump="m-faq">자주 묻는 질문</button><button data-jump="m-note">알아 둘 점</button>
+  </nav>
+  <div class="manbody">
+   <section id="m-start"><h3>시작 순서</h3>
+    <ol>
+     <li><b>기본 설정</b>을 적습니다 — 학년도, 학년, 학교명, 현재 학급 수, 진급 학년 학급 수, 점수 항목.</li>
+     <li>자료를 넣습니다 — <b>빈 양식(엑셀)</b>을 받아 채워 올리거나, <b>직접 입력</b> 탭에서 웹으로 입력하거나, <b>제출함</b>으로 담임 선생님들께 받습니다.</li>
+     <li><b>배정 조건</b> 탭에서 같은 반 피하기·쌍생아 그룹과 조정 방법을 확인합니다.</li>
+     <li>왼쪽 아래 <b>분반 실행</b>을 누릅니다.</li>
+     <li><b>분반 결과</b> 탭에서 서식을 확인하고, 필요하면 학생 이름을 눌러 옮깁니다.</li>
+     <li><b>서식 1~5 전체 엑셀</b>을 내려받아 확정합니다.</li>
+    </ol>
+    <p class="tip">처음이라면 왼쪽 ‘예시 자료로 체험하기’로 가상 학생을 넣고 전체 흐름을 먼저 해 보세요. 오른쪽 위 결재란에 단계마다 ‘완’ 도장이 찍힙니다.</p>
+   </section>
+   <section id="m-set"><h3>기본 설정</h3>
+    <ul>
+     <li><b>학년도·학년·학교명·학급 수</b>: 처음에는 비어 있고 회색 예시만 보입니다. 한 번 적으면 이 컴퓨터에 기억됩니다.</li>
+     <li><b>남학생/여학생 시작 반</b>: 자기반 +1, +2가 기본입니다. 아래 표에 구반마다 몇 반부터 시작하는지 나옵니다.</li>
+     <li><b>점수 항목</b>: 계에 더해지는 칸입니다. 이름을 고치고, ‘+ 항목’으로 늘리고, ×로 뺍니다. 순서대로 엑셀 칸이 됩니다.</li>
+     <li><b>동점일 때 볼 항목</b>: 기본 ‘수행평가태도’. 비우면 없습니다.</li>
+     <li><b>빈 양식 받기</b>: ‘모든 반을 한 파일로’ 또는 ‘○반 담임용’을 고르고 내려받습니다. 같은 반 피하기·쌍생아 시트도 함께 들어 있습니다.</li>
+    </ul>
+   </section>
+   <section id="m-data"><h3>자료 넣기</h3>
+    <h4>엑셀로 올리기</h4>
+    <ul>
+     <li>양식의 왼쪽은 남학생, 오른쪽은 여학생입니다. 번호(NEIS 출석번호), 이름, 점수(숫자), 비고를 적습니다.</li>
+     <li><b>비고</b>에는 다문화, 특수, 쌍생아, 복지, 생활지도, 전출예정, 지체부자유 등을 쉼표로 구분해 적습니다.</li>
+     <li>반별 파일을 따로 올려도, 여러 파일을 한꺼번에 올려도 됩니다. 같은 반을 다시 올리면 그 반만 바뀝니다.</li>
+     <li>시트 이름은 바꾸거나 지워도 되지만, 시트 맨 위 <b>‘( )반’</b> 줄과 <b>칸 머리글</b>은 그대로 두세요.</li>
+     <li>올린 파일 이름에 마우스를 올리면 반별 남·여 인원이 미리 보입니다.</li>
+    </ul>
+    <h4>웹에서 바로 입력 (직접 입력 탭)</h4>
+    <ol>
+     <li><b>① 명렬 입력</b>: 출석번호 순서대로 번호·이름·성별(점수도 미리 가능). NEIS·엑셀에서 여러 칸을 복사해 첫 칸에 붙여 넣어도 됩니다.</li>
+     <li><b>남녀 분리</b>를 누르면 <b>② 서식 1 (남녀 분리)</b> 표가 됩니다. 화면에 보이는 줄 순서대로(남자 표 → 여자 표) 입력됩니다.</li>
+     <li><b>적용</b>으로 계·순위를 계산한 뒤 <b>엑셀로 출력</b>하거나 <b>바로 반영</b>합니다.</li>
+    </ol>
+    <p class="tip">적용·출력·바로 반영은 서식 1 표에서만 됩니다. 입력한 내용은 이 브라우저에 자동 저장됩니다.</p>
+   </section>
+   <section id="m-cond"><h3>배정 조건</h3>
+    <ul>
+     <li><b>같은 반 피하기</b>: 같은 그룹 학생은 모두 서로 다른 반에 배정됩니다. 인원 제한이 없고, 한 학생이 여러 그룹에 들어가도 됩니다.</li>
+     <li><b>쌍생아</b>: 비고의 ‘쌍생’(같은 성끼리 자동)이나 쌍생아 시트에서 읽습니다. 그룹마다 분리/합반을 고릅니다.</li>
+     <li><b>+ 새 그룹</b> → 학생 이름을 입력하고 ‘넣기’. 목록에서 골라 넣을 수 있습니다.</li>
+     <li><b>순위·조정 방법</b>: 태도 점수를 계에 더하기(기본 켬), 엑셀 순위 그대로 쓰기, 반별 남·여 인원 맞추기, 비고 반영 자동 교환, 동명이인 따로 배정하기, 교환 허용 순위 차, 저층 교실 반.</li>
+     <li><b>고르게 나눌 비고</b>: 체크한 항목만 반마다 비슷한 수가 되도록 맞춥니다. 목록에 없는 낱말도 추가할 수 있습니다.</li>
+    </ul>
+   </section>
+   <section id="m-rule"><h3>배정 원칙</h3>
+    <ol>
+     <li><b>순위</b>: 구반·성별마다 계 → 점수 항목 순서 → 동점 항목 → 가나다순. 전출 예정은 맨 아래.</li>
+     <li><b>일자형 배정</b>: 남학생은 자기반+1, 여학생은 자기반+2 반부터 진급 학년 반을 차례로 돕니다(ㄹ자형 아님).</li>
+     <li><b>(선택) 인원 맞추기</b>: 구반 분포(차이 1 이하)를 깨지 않는 학생만 옮깁니다.</li>
+     <li><b>(선택) 자동 교환</b>: 같은 구반·같은 성별·순위 차 2 이내 학생끼리만 맞바꿉니다.</li>
+    </ol>
+    <p class="tip"><b>우선순위는 배정 원칙입니다.</b> 프로그램은 성적 평균을 맞추려고 학생을 옮기지 않습니다. 반이 작아 생기는 차이는 평균을 보고 학년 협의에서 판단하세요. 3·4번을 끄면 순수한 일자형 결과가 나옵니다.</p>
+   </section>
+   <section id="m-res"><h3>결과 확인 · 옮기기</h3>
+    <ul>
+     <li>서식 1~5를 탭으로 보고, 반 단추로 넘깁니다. 노란 칸은 규칙에서 조정된 학생, 빨간 이름은 전출 예정입니다.</li>
+     <li><b>⚠ 같은 반이 된, 떨어져야 하는 학생</b> 상자에 몇 반에 누가 함께 들어갔는지, 그룹과 사유가 나옵니다. 이름을 누르면 그 반 (가)출석부로 가서 바로 옮길 수 있습니다.</li>
+     <li><b>학생 이름 누르기</b> → ‘○반으로 보내기’. 같은 반이 되면 안 되는 학생과 지금 반이 함께 보이고, 겹치는 반이면 한 번 더 묻습니다. 옮기면 서식 4 번호가 가나다순으로 다시 매겨집니다.</li>
+     <li><b>↶ 되돌리기</b>(Ctrl+Z)로 바로 앞 작업을 하나씩 되돌립니다.</li>
+     <li>반별 인원 줄에 <b>계 평균</b>이 함께 나오고 옮길 때마다 바뀝니다.</li>
+     <li><b>서식 1~5 전체 엑셀</b> 또는 서식별 엑셀을 내려받습니다. 색 표시는 엑셀에 들어가지 않습니다.</li>
+    </ul>
+   </section>
+   <section id="m-stat"><h3>점검 통계</h3>
+    <ul>
+     <li>신학년 반별 남·여·계, 평균 점수, 비고 항목별 인원과 비율. ‘고르게’ 항목은 반 사이 차이가 2명 이상이면 노란색.</li>
+     <li><b>반별 평균 (참고)</b>: 항목별·계 평균, 학년 평균과의 차, 구반 1등·상위 25%·하위 25% 인원.</li>
+     <li><b>조건 점검</b>(✔ 지킴 · ✖ 못 지킴 · ⚠ 불가피)과 <b>조정 내역</b>.</li>
+     <li>이 탭의 내용은 화면에서만 보이고 엑셀 서식에는 들어가지 않습니다.</li>
+    </ul>
+   </section>
+   <section id="m-hub"><h3>제출함 (학년부장, 처음 한 번)</h3>
+    <p>담임 선생님들이 링크로 각자 자료를 올리면 학년부장 구글 드라이브에 모입니다. 인터넷 주소(GitHub Pages 등)에서 연 프로그램에서만 작동합니다.</p>
+    <ol>
+     <li>제출함 탭 → <b>① 코드 만들기</b> → 복사</li>
+     <li>구글(학교 계정 권장) 로그인 → sheets.new → <b>확장 프로그램 → Apps Script</b> → 원래 코드를 지우고 붙여 넣기 → 저장</li>
+     <li><b>배포 → 새 배포 → 웹 앱</b> · 실행 사용자 <b>나</b> · 액세스 권한 <b>모든 사용자</b> → 배포 → 권한 승인(‘확인되지 않은 앱’ → 고급 → 이동 → 허용)</li>
+     <li>웹 앱 URL을 ③ 칸에 붙여 넣고 <b>연결</b> → ‘이 프로그램을 올린 주소’ 적고 <b>적용</b></li>
+     <li><b>담임 선생님용 링크</b>는 단체 메시지로 보내고, <b>학년부장용 링크</b>는 혼자 보관합니다.</li>
+    </ol>
+    <ul>
+     <li>반별 제출 현황, 파일 미리보기(마우스 올리기), 선생님들이 넣은 그룹(사유 포함)을 봅니다.</li>
+     <li><b>제출된 파일 모두 불러오기</b>로 파일과 그룹을 한 번에 가져옵니다.</li>
+     <li>코드를 바꿔야 할 때: <b>제출함 코드 다시 보기</b> → 붙여 넣기 → 배포 관리 → 수정 → 새 버전 → 배포(주소·링크 그대로).</li>
+     <li>공용 컴퓨터라면 작업 후 <b>이 컴퓨터에서 연결 끊기</b>를 누르세요.</li>
+    </ul>
+   </section>
+   <section id="m-teacher"><h3>담임 선생님 화면</h3>
+    <p>학년부장 선생님께 받은 링크를 열면 나오는 화면입니다. 구글 로그인은 필요 없습니다.</p>
+    <ol>
+     <li><b>반</b>과 <b>제출자 이름</b>을 고르고 적습니다.</li>
+     <li>자료 넣기: <b>웹에서 바로 입력</b>(명렬 → 남녀 분리 → 점수 → 적용) 또는 <b>엑셀 파일 올리기</b>(‘우리 반 빈 양식 받기’로 받은 양식).</li>
+     <li>‘제출할 내용’에서 남·여 인원을 확인하고 <b>학년부장 선생님께 제출</b>을 누릅니다. 다시 제출하면 마지막 파일이 쓰입니다.</li>
+     <li><b>같은 반 피하기 · 쌍생아 (학년 공동)</b>: 다른 선생님이 넣은 그룹을 확인하고 빠진 것만 넣습니다. 이미 있는 짝은 막거나 알려 주고, 내가 넣은 것만 고치거나 지울 수 있습니다. 사유는 학년부장 선생님만 봅니다.</li>
+    </ol>
+    <p class="tip">예전 화면이 보이면 Ctrl + Shift + R로 새로 고침하세요.</p>
+   </section>
+   <section id="m-faq"><h3>자주 묻는 질문</h3>
+    <dl>
+     <dt>‘이름 칸을 찾지 못했습니다’가 나와요.</dt><dd>머리글에 ‘이름’ 또는 ‘성명’ 칸이 있어야 합니다. 내려받은 양식을 쓰는 것이 가장 확실합니다.</dd>
+     <dt>점수가 0점으로 읽혀요.</dt><dd>엑셀 머리글이 기본 설정의 점수 항목 이름과 같은지 확인하세요. 항목을 바꿨다면 양식을 새로 받으세요.</dd>
+     <dt>조건 점검에 ✖가 남아요.</dt><dd>‘교환 허용 순위 차’를 늘리거나, 분반 결과에서 학생 이름을 눌러 직접 옮기세요.</dd>
+     <dt>⚠ 불가피는 뭔가요?</dt><dd>그룹 인원이 진급 학년 반 수보다 많아 모두 떼어 놓을 수 없는 경우입니다. 누가 같은 반인지 확인하고 학년 협의로 정하세요.</dd>
+     <dt>예전 화면이 보여요.</dt><dd>브라우저가 예전 파일을 기억하는 경우입니다. Ctrl + Shift + R을 누르거나 시크릿 창에서 열어 보세요.</dd>
+    </dl>
+   </section>
+   <section id="m-note"><h3>알아 둘 점</h3>
+    <ul>
+     <li>창을 닫거나 새로 고침하면 분반 작업(올린 자료·옮긴 학생)이 사라집니다. 확정했으면 엑셀을 먼저 받아 두세요. 기본 설정·점수 항목·고르게 나눌 비고·직접 입력 내용은 기억됩니다.</li>
+     <li>학생 자료는 이 화면 안에서만 계산되며, 제출함을 쓸 때만 학년부장 구글 드라이브에 저장됩니다. 분반이 끝나면 학교 개인정보 지침에 따라 정리하세요.</li>
+     <li>분반 결과는 통지 전까지 대내외 비밀입니다.</li>
+     <li>이 프로그램은 비공식 업무 도구입니다. 서식과 원칙이 각 학교 분반 계획과 맞는지 확인하고, 결과는 학년 협의로 확정하세요.</li>
+     <li>문의: <a href="mailto:cherish@sen.go.kr">cherish@sen.go.kr</a></li>
+    </ul>
+   </section>
+  </div>
+ </div>
+</div>
+<footer class="foot">Copyright © 2026 학급 분반 도우미 · 제작·문의 <a href="mailto:cherish@sen.go.kr">cherish@sen.go.kr</a> · <span id="ver">v2026.12.10</span><br>비공식 업무 도구입니다. 서식과 원칙이 각 학교 분반 계획과 맞는지 확인하고, 분반 결과는 학년 협의로 확정하세요.</footer>
+
 <div id="tip" hidden role="tooltip"></div>
 <script type="text/plain" id="gsTpl">// 학급 분반 도우미 · 제출함 (Google Apps Script)
 // 구글 시트 [확장 프로그램 > Apps Script]에 이 코드를 통째로 붙여 넣고 저장한 뒤,
@@ -1819,6 +1970,13 @@ $('tview').addEventListener('input',e=>{const t=e.target;if(t.dataset.nr!==undef
 $('tview').addEventListener('change',e=>{const t=e.target;if(t.dataset.nr!==undefined&&t.dataset.f==='cls')S.tgNew.rows[+t.dataset.nr].cls=+t.value;else if(t.id==='tgMode')S.tgNew.mode=t.value;else if(t.id==='tWho')renderTGroups();});
 $('tview').addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter')return;if(t.dataset.tan){e.preventDefault();document.querySelector(`[data-tadd="${t.dataset.tan}"]`).click();}else if(t.dataset.nr!==undefined){e.preventDefault();tgAddGroup();}});
 
+/* ---------- 사용 매뉴얼 ---------- */
+function openMan(sec){const m=$('man');m.hidden=false;document.body.style.overflow='hidden';const t=sec&&$(sec);if(t)t.scrollIntoView({block:'start'});else m.querySelector('.manbody').scrollTop=0;$('manX').focus();}
+function closeMan(){$('man').hidden=true;document.body.style.overflow='';$('manBtn').focus();}
+$('manBtn').onclick=()=>openMan(document.body.classList.contains('tmode')?'m-teacher':null);
+$('manX').onclick=closeMan;
+$('man').addEventListener('click',e=>{if(e.target.id==='man')closeMan();const j=e.target.closest('[data-jump]');if(j){const t=$(j.dataset.jump),bd=$('man').querySelector('.manbody');if(t)bd.scrollTop=t.offsetTop-bd.offsetTop-4;}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('man').hidden)closeMan();});
 /* ---------- 예시 자료 ---------- */
 $('bSample').onclick=()=>{
   if(!+$('cYear').value)$('cYear').value=new Date().getFullYear();if(!+$('cGrade').value){$('cGrade').value='4';S.items=PRESET(4);renderItems();}if(!$('cSchool').value.trim())$('cSchool').value='예시초등학교';if(!(+$('cCur').value>0))$('cCur').value='4';if(!(+$('cNew').value>0))$('cNew').value='4';saveCfg();ruleText();tplOpts();
