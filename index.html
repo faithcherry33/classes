@@ -143,9 +143,10 @@ table.lst input[type=text]{min-height:34px;width:100%;min-width:140px;font-size:
   </section>
   <section class="blk">
     <h2>자료 올리기</h2>
+    <p class="mut" id="workBar" hidden style="font-size:13px;border:1px solid var(--rule);background:var(--soft);padding:6px 8px;margin:0 0 8px"></p>
     <p class="mut" style="margin:-2px 0 8px;font-size:13px">이 컴퓨터에서 분반할 때만 쓰입니다. 올려도 제출함 ‘반별 제출 현황’에는 들어가지 않습니다. 제출로 남기려면 제출함 탭의 <b>제출함에 내기</b>를 누르세요.</p>
     <div class="drop" id="drop" tabindex="0" role="button"><strong>엑셀을 끌어 놓거나 눌러서 고르기</strong><span class="mut">반별 파일 여러 개도 됩니다 · .xlsx .xls .csv</span></div>
-    <input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden>
+    <input type="file" id="file" accept=".xlsx,.xls,.csv,.json" multiple hidden>
     <div id="upMsg"></div>
     <div id="fileList"></div>
     <div id="upSum"></div>
@@ -318,7 +319,9 @@ details.roster>summary{cursor:pointer;font-weight:600;padding:6px 0}
 #subRow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 #subRow button{border:1px solid var(--line);min-height:34px;color:var(--ink)}
 #subRow button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.dlrow{display:flex;flex-wrap:wrap;gap:6px}
+.dlrows{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.dlrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.dlk{font-size:12.5px;color:var(--mut);min-width:28px;text-align:right}
 .dlrow button{min-height:38px;padding:0 12px;font-size:14px}
 .cnt{display:flex;flex-wrap:wrap;border:1px solid var(--rule);margin:10px 0 0;width:fit-content;max-width:100%}
 .cnt div{border-left:1px solid var(--line);padding:4px 12px;font-size:13.5px;font-variant-numeric:tabular-nums}
@@ -380,7 +383,9 @@ table.form td.clash::before{content:"⚠ ";font-size:12px}
 </style>
   <article class="sheetp" id="s-res" data-panel="res" hidden>
     <header><h2 id="resTitle">분반 결과</h2>
-      <div class="dlrow"><button id="dAll">서식 1~5 전체 엑셀</button><button class="ghost" data-dl="2">서식 2</button><button class="ghost" data-dl="3">3</button><button class="ghost" data-dl="4">4</button><button class="ghost" data-dl="5">5</button><button class="ghost" data-dl="1">서식 1 (계·순위)</button></div></header>
+      <div class="dlrows"><div class="dlrow"><span class="dlk">엑셀</span><button id="dAll">서식 1~5 전체 엑셀</button><button class="ghost" data-dl="2">서식 2</button><button class="ghost" data-dl="3">3</button><button class="ghost" data-dl="4">4</button><button class="ghost" data-dl="5">5</button><button class="ghost" data-dl="1">서식 1 (계·순위)</button></div>
+      <div class="dlrow"><span class="dlk">한글</span><button id="hwAll">서식 1~5 전체 한글</button><button class="ghost" data-hw="2">서식 2</button><button class="ghost" data-hw="3">3</button><button class="ghost" data-hw="4">4</button><button class="ghost" data-hw="5">5</button><button class="ghost" data-hw="1">서식 1 (계·순위)</button></div>
+      <div class="dlrow"><span class="dlk">작업</span><button class="ghost" id="wkDrive" title="제출함에 연결된 학년부장 화면에서 씁니다">드라이브에 작업 저장</button><button class="ghost" id="wkFile">작업 파일 내려받기</button></div></div></header>
     <div class="subtabs" id="fTabs"></div>
     <div id="subRow"></div>
     <div class="cnt" id="cntStrip"></div>
@@ -512,6 +517,10 @@ body.tmode .desk,body.tmode #flow{display:none}
      <li><b>↶ 되돌리기</b>(Ctrl+Z)로 바로 앞 작업을 하나씩 되돌립니다.</li>
      <li>반별 인원 줄에 <b>계 평균</b>이 함께 나오고 옮길 때마다 바뀝니다.</li>
      <li><b>서식 1~5 전체 엑셀</b> 또는 서식별 엑셀을 내려받습니다. 색 표시는 엑셀에 들어가지 않습니다.</li>
+     <li><b>작업 저장</b>: 작업은 이 브라우저에 자동으로 저장되어, 다시 열면 학생 자료·배정 조건·분반 결과·옮긴 학생까지 그대로 이어집니다(왼쪽 ‘자료 올리기’ 위에 안내가 나오고 <b>새로 시작</b>으로 지울 수 있습니다). <b>서식 1~5 전체</b>(엑셀이나 한글)를 내려받으면 확정으로 보고, 제출함에 연결되어 있으면 그 파일과 분반 작업을 드라이브 ‘분반 작업 기록’ 폴더에 함께 남깁니다. 중간에는 <b>드라이브에 작업 저장</b>, 제출함 없이 보관하려면 <b>작업 파일 내려받기</b>(.json)를 씁니다.</li>
+     <li><b>내려받았던 서식 1~5 합본(엑셀)으로 되살리기</b>: 그 파일을 ‘자료 올리기’에 넣으면 서식 1에서 학생·점수·비고를, 서식 2에서 신학년 반을 읽어 그 결과 그대로 돌아옵니다(학년도·학년·학급 수·점수 항목도 파일에서 채움). 같은 반 피하기 그룹은 서식에 없으므로 제출함 공동 목록에서 다시 가져오거나 배정 조건 탭에서 넣습니다.</li>
+     <li><b>나중에 고치기</b>: 제출함 탭 ‘분반 작업 기록’에서 <b>불러오기</b>를 누르거나, 내려받은 작업 파일(.json)을 ‘자료 올리기’에 넣으면 그때 결과 그대로 돌아옵니다. 고친 뒤 다시 서식 1~5 전체를 내려받으면 새 확정본이 기록에 더해집니다.</li>
+     <li><b>한글</b> 줄의 버튼으로 같은 서식을 한글 파일(.hwpx)로 내려받습니다. 서식마다 쪽이 나뉘고, 칸이 많은 서식 1은 가로 방향입니다. 한글 2014 이상에서 열리며, 필요하면 한글에서 ‘다른 이름으로 저장’으로 .hwp로 바꿀 수 있습니다.</li>
     </ul>
    </section>
    <section id="m-stat"><h3>점검 통계</h3>
@@ -538,7 +547,7 @@ body.tmode .desk,body.tmode #flow{display:none}
      <li><b>학년부장 반</b>: 이 화면에서 올리거나 직접 입력한 자료는 이 컴퓨터에서만 쓰입니다. 반별 제출 현황에도 보이게 하려면 제출함 탭의 <b>제출함에 내기</b>(또는 <b>내 반 제출하기</b>)를 누르고, 배정 조건 탭의 그룹은 <b>배정 조건의 그룹을 공동 목록에 올리기</b>를 누르세요.</li>
      <li>반을 잘못 고른 제출은 표의 <b>삭제</b>로 지웁니다(드라이브 파일은 남음). 삭제 버튼이 없으면 제출함 코드를 새 버전으로 바꾸세요.</li>
      <li>코드를 바꿔야 할 때: <b>제출함 코드 다시 보기</b> → 붙여 넣기 → 배포 관리 → 수정 → 새 버전 → 배포(주소·링크 그대로).</li>
-     <li>공용 컴퓨터라면 작업 후 <b>이 컴퓨터에서 연결 끊기</b>를 누르세요.</li>
+     <li>공용 컴퓨터라면 작업 후 <b>이 컴퓨터에서 연결 끊기</b>를 누르고, 왼쪽 안내의 <b>새로 시작</b>으로 이 브라우저에 저장된 작업도 지우세요(드라이브 기록은 남습니다).</li>
     </ul>
    </section>
    <section id="m-teacher"><h3>담임 선생님 화면</h3>
@@ -590,6 +599,8 @@ function doGet(e) {
   if (p.a === 'status') return out_(status_(role));
   if (p.a === 'groups') return out_({ok: true, groups: groups_(role)});
   if (p.a === 'data' && role === 'admin') return out_({ok: true, tabs: dataTabs_()});
+  if (p.a === 'works' && role === 'admin') return out_({ok: true, works: works_()});
+  if (p.a === 'work' && role === 'admin') return out_({ok: true, json: DriveApp.getFileById(p.id).getBlob().getDataAsString('UTF-8')});
   if (p.a === 'file' && role === 'admin') {
     var f = DriveApp.getFileById(p.id);
     return out_({ok: true, name: f.getName(), b64: Utilities.base64Encode(f.getBlob().getBytes())});
@@ -621,6 +632,18 @@ function doPost(e) {
         Number(b.boys) || 0, Number(b.girls) || 0, Number(b.total) || 0, String(b.summary || ''), '', JSON.stringify(data)]);
       writeData_(data);
       return out_({ok: true, time: new Date().toISOString()});
+    }
+    if (b.a === 'saveWork' && role === 'admin') {
+      var wf = workFolder_(), st = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd_HHmm');
+      var lb = String(b.label || '작업').replace(/[\\/:*?"<>|]/g, '');
+      var jf = wf.createFile(Utilities.newBlob(String(b.json || ''), 'application/json', '분반작업_' + st + '_' + lb + '.json'));
+      var fl = [];
+      (b.files || []).forEach(function (f) {
+        var x = wf.createFile(Utilities.newBlob(Utilities.base64Decode(f.b64), f.mime || 'application/octet-stream', st + '_' + String(f.name || '파일')));
+        fl.push(x.getId() + '|' + String(f.name || ''));
+      });
+      workSheet_().appendRow([new Date(), lb, b.confirmed ? 'Y' : '', jf.getId(), fl.join('\n'), Number(b.n) || 0, '']);
+      return out_({ok: true, works: works_()});
     }
     if (b.a === 'delSub') {
       var sh0 = sheet_(), v0 = sh0.getDataRange().getValues(), who0 = String(b.teacher || '').replace(/\s+/g, '');
@@ -691,7 +714,7 @@ function status_(role) {
   });
   var subs = Object.keys(latest).map(function (k) { latest[k].count = count[k]; return latest[k]; });
   var cfg = PropertiesService.getScriptProperties().getProperty('CONFIG');
-  var res = {ok: true, ver: 4, role: role, config: cfg ? JSON.parse(cfg) : null, subs: subs};
+  var res = {ok: true, ver: 5, role: role, config: cfg ? JSON.parse(cfg) : null, subs: subs};
   if (role === 'admin') {
     res.sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
     res.folderUrl = folder_().getUrl();
@@ -730,6 +753,28 @@ function restoreData_(v, delRow) {
     var sh = dataTab_(Number(k), false);
     if (sh) SpreadsheetApp.getActiveSpreadsheet().deleteSheet(sh);
   });
+}
+// 분반 작업 기록: 학년부장이 저장하거나 확정한 분반 작업(다시 불러와 고칠 수 있음)
+function workFolder_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('WORKFOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (err) {} }
+  var f = folder_().createFolder('분반 작업 기록');
+  props.setProperty('WORKFOLDER', f.getId());
+  return f;
+}
+function workSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('분반 작업 기록');
+  if (!sh) { sh = ss.insertSheet('분반 작업 기록'); sh.appendRow(['저장 시각', '이름', '확정', '작업 파일 ID', '서식 파일', '학생 수', '삭제(Y)']); }
+  return sh;
+}
+function works_() {
+  var out = [];
+  workSheet_().getDataRange().getValues().slice(1).forEach(function (r) {
+    if (!r[0] || r[6] === 'Y') return;
+    out.push({time: new Date(r[0]).toISOString(), label: String(r[1]), confirmed: r[2] === 'Y', id: String(r[3]), n: Number(r[5]) || 0,
+      files: String(r[4] || '').split('\n').filter(String).map(function (x) { var a = x.split('|'); return {id: a[0], name: a.slice(1).join('|')}; })});
+  });
+  return out.reverse();
 }
 function dataTabs_() {
   var out = [];
@@ -799,6 +844,8 @@ function readable_(list) { return list.map(function (m) { return m.cls + '반 ' 
 // 처음 한 번 편집기에서 이 함수를 [실행]하면 권한 승인을 미리 받을 수 있습니다.
 function setup() { sheet_(); groupsSheet_(); folder_(); }
 </script>
+<script type="text/plain" id="hwpxHead"><?xml version="1.0" encoding="UTF-8" standalone="yes" ?><hh:head xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hp10="http://www.hancom.co.kr/hwpml/2016/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hhs="http://www.hancom.co.kr/hwpml/2011/history" xmlns:hm="http://www.hancom.co.kr/hwpml/2011/master-page" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf/" xmlns:ooxmlchart="http://www.hancom.co.kr/hwpml/2016/ooxmlchart" xmlns:hwpunitchar="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0" version="1.5" secCnt="1"><hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/><hh:refList><hh:fontfaces itemCnt="7"><hh:fontface lang="HANGUL" fontCnt="2"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font></hh:fontface><hh:fontface lang="LATIN" fontCnt="2"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font></hh:fontface><hh:fontface lang="HANJA" fontCnt="2"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font></hh:fontface><hh:fontface lang="JAPANESE" fontCnt="2"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font></hh:fontface><hh:fontface lang="OTHER" fontCnt="2"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font></hh:fontface><hh:fontface lang="SYMBOL" fontCnt="2"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font></hh:fontface><hh:fontface lang="USER" fontCnt="2"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font></hh:fontface></hh:fontfaces><hh:borderFills itemCnt="3"><hh:borderFill id="1" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill><hh:borderFill id="2" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/><hc:fillBrush><hc:winBrush faceColor="none" hatchColor="#999999" alpha="0"/></hc:fillBrush></hh:borderFill><hh:borderFill id="3" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:topBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill></hh:borderFills><hh:charProperties itemCnt="7"><hh:charPr id="0" height="1000" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="1" latin="1" hanja="1" japanese="1" other="1" symbol="1" user="1"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="1" height="1000" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="2" height="900" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="3" height="900" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="1" latin="1" hanja="1" japanese="1" other="1" symbol="1" user="1"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="4" height="900" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="-5" latin="-5" hanja="-5" japanese="-5" other="-5" symbol="-5" user="-5"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="5" height="1600" textColor="#2E74B5" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="6" height="1100" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr></hh:charProperties><hh:tabProperties itemCnt="3"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/><hh:tabPr id="1" autoTabLeft="1" autoTabRight="0"/><hh:tabPr id="2" autoTabLeft="0" autoTabRight="1"/></hh:tabProperties><hh:numberings itemCnt="1"><hh:numbering id="1" start="0"><hh:paraHead start="1" level="1" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">^1.</hh:paraHead><hh:paraHead start="1" level="2" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="0">^2.</hh:paraHead><hh:paraHead start="1" level="3" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">^3)</hh:paraHead><hh:paraHead start="1" level="4" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="0">^4)</hh:paraHead><hh:paraHead start="1" level="5" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">(^5)</hh:paraHead><hh:paraHead start="1" level="6" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="0">(^6)</hh:paraHead><hh:paraHead start="1" level="7" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="CIRCLED_DIGIT" charPrIDRef="4294967295" checkable="1">^7</hh:paraHead><hh:paraHead start="1" level="8" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="CIRCLED_HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="1">^8</hh:paraHead><hh:paraHead start="1" level="9" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_JAMO" charPrIDRef="4294967295" checkable="0"/><hh:paraHead start="1" level="10" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="ROMAN_SMALL" charPrIDRef="4294967295" checkable="1"/></hh:numbering></hh:numberings><hh:paraProperties itemCnt="20"><hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="1" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="1500" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="3000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="2" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="1000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="2000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="3" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="1"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="2000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="4000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="4" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="2"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="3000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="6000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="5" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="3"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="4000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="8000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="6" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="4"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="5000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="10000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="7" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="5"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="6000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="12000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="8" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="6"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="7000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="14000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="9" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="150" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="150" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="10" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="-1310" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="-2620" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="11" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="12" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="1200" unit="HWPUNIT"/><hc:next value="300" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="2400" unit="HWPUNIT"/><hc:next value="600" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="13" tabPrIDRef="2" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="700" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="1400" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="14" tabPrIDRef="2" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="1100" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="700" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="2200" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="1400" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="15" tabPrIDRef="2" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="2200" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="700" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="4400" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="1400" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="16" tabPrIDRef="1" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/paragraph"><hh:heading type="OUTLINE" idRef="0" level="8"/></hp:case><hp:default><hh:heading type="NONE" idRef="0" level="0"/></hp:default></hp:switch><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="9000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="18000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="17" tabPrIDRef="1" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/paragraph"><hh:heading type="OUTLINE" idRef="0" level="9"/></hp:case><hp:default><hh:heading type="NONE" idRef="0" level="0"/></hp:default></hp:switch><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="10000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="20000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="18" tabPrIDRef="1" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/paragraph"><hh:heading type="OUTLINE" idRef="0" level="7"/></hp:case><hp:default><hh:heading type="NONE" idRef="0" level="0"/></hp:default></hp:switch><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="8000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="16000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="19" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="800" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="150" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="1600" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="150" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr></hh:paraProperties><hh:styles itemCnt="23"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/><hh:style id="1" type="PARA" name="본문" engName="Body" paraPrIDRef="1" charPrIDRef="0" nextStyleIDRef="1" langID="1042" lockForm="0"/><hh:style id="2" type="PARA" name="개요 1" engName="Outline 1" paraPrIDRef="2" charPrIDRef="0" nextStyleIDRef="2" langID="1042" lockForm="0"/><hh:style id="3" type="PARA" name="개요 2" engName="Outline 2" paraPrIDRef="3" charPrIDRef="0" nextStyleIDRef="3" langID="1042" lockForm="0"/><hh:style id="4" type="PARA" name="개요 3" engName="Outline 3" paraPrIDRef="4" charPrIDRef="0" nextStyleIDRef="4" langID="1042" lockForm="0"/><hh:style id="5" type="PARA" name="개요 4" engName="Outline 4" paraPrIDRef="5" charPrIDRef="0" nextStyleIDRef="5" langID="1042" lockForm="0"/><hh:style id="6" type="PARA" name="개요 5" engName="Outline 5" paraPrIDRef="6" charPrIDRef="0" nextStyleIDRef="6" langID="1042" lockForm="0"/><hh:style id="7" type="PARA" name="개요 6" engName="Outline 6" paraPrIDRef="7" charPrIDRef="0" nextStyleIDRef="7" langID="1042" lockForm="0"/><hh:style id="8" type="PARA" name="개요 7" engName="Outline 7" paraPrIDRef="8" charPrIDRef="0" nextStyleIDRef="8" langID="1042" lockForm="0"/><hh:style id="9" type="PARA" name="개요 8" engName="Outline 8" paraPrIDRef="18" charPrIDRef="0" nextStyleIDRef="9" langID="1042" lockForm="0"/><hh:style id="10" type="PARA" name="개요 9" engName="Outline 9" paraPrIDRef="16" charPrIDRef="0" nextStyleIDRef="10" langID="1042" lockForm="0"/><hh:style id="11" type="PARA" name="개요 10" engName="Outline 10" paraPrIDRef="17" charPrIDRef="0" nextStyleIDRef="11" langID="1042" lockForm="0"/><hh:style id="12" type="CHAR" name="쪽 번호" engName="Page Number" paraPrIDRef="0" charPrIDRef="1" nextStyleIDRef="0" langID="1042" lockForm="0"/><hh:style id="13" type="CHAR" name="줄 번호" engName="Line Number" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/><hh:style id="14" type="PARA" name="머리말" engName="Header" paraPrIDRef="9" charPrIDRef="2" nextStyleIDRef="14" langID="1042" lockForm="0"/><hh:style id="15" type="PARA" name="각주" engName="Footnote" paraPrIDRef="10" charPrIDRef="3" nextStyleIDRef="15" langID="1042" lockForm="0"/><hh:style id="16" type="PARA" name="미주" engName="Endnote" paraPrIDRef="10" charPrIDRef="3" nextStyleIDRef="16" langID="1042" lockForm="0"/><hh:style id="17" type="PARA" name="메모" engName="Memo" paraPrIDRef="11" charPrIDRef="4" nextStyleIDRef="17" langID="1042" lockForm="0"/><hh:style id="18" type="PARA" name="차례 제목" engName="TOC Heading" paraPrIDRef="12" charPrIDRef="5" nextStyleIDRef="18" langID="1042" lockForm="0"/><hh:style id="19" type="PARA" name="차례 1" engName="TOC 1" paraPrIDRef="13" charPrIDRef="6" nextStyleIDRef="19" langID="1042" lockForm="0"/><hh:style id="20" type="PARA" name="차례 2" engName="TOC 2" paraPrIDRef="14" charPrIDRef="6" nextStyleIDRef="20" langID="1042" lockForm="0"/><hh:style id="21" type="PARA" name="차례 3" engName="TOC 3" paraPrIDRef="15" charPrIDRef="6" nextStyleIDRef="21" langID="1042" lockForm="0"/><hh:style id="22" type="PARA" name="캡션" engName="Caption" paraPrIDRef="19" charPrIDRef="0" nextStyleIDRef="22" langID="1042" lockForm="0"/></hh:styles></hh:refList><hh:compatibleDocument targetProgram="HWP201X"><hh:layoutCompatibility/></hh:compatibleDocument><hh:docOption><hh:linkinfo path="" pageInherit="0" footnoteInherit="0"/></hh:docOption><hh:metaTag>{"name":""}</hh:metaTag><hh:trackchageConfig flags="56"/></hh:head></script>
+<script type="application/json" id="hwpxTpl">{"secHead": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?><hs:sec xmlns:ha=\"http://www.hancom.co.kr/hwpml/2011/app\" xmlns:hp=\"http://www.hancom.co.kr/hwpml/2011/paragraph\" xmlns:hp10=\"http://www.hancom.co.kr/hwpml/2016/paragraph\" xmlns:hs=\"http://www.hancom.co.kr/hwpml/2011/section\" xmlns:hc=\"http://www.hancom.co.kr/hwpml/2011/core\" xmlns:hh=\"http://www.hancom.co.kr/hwpml/2011/head\" xmlns:hhs=\"http://www.hancom.co.kr/hwpml/2011/history\" xmlns:hm=\"http://www.hancom.co.kr/hwpml/2011/master-page\" xmlns:hpf=\"http://www.hancom.co.kr/schema/2011/hpf\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:opf=\"http://www.idpf.org/2007/opf/\" xmlns:ooxmlchart=\"http://www.hancom.co.kr/hwpml/2016/ooxmlchart\" xmlns:hwpunitchar=\"http://www.hancom.co.kr/hwpml/2016/HwpUnitChar\" xmlns:epub=\"http://www.idpf.org/2007/ops\" xmlns:config=\"urn:oasis:names:tc:opendocument:xmlns:config:1.0\">", "secPr": "<hp:secPr id=\"\" textDirection=\"HORIZONTAL\" spaceColumns=\"1134\" tabStop=\"8000\" tabStopVal=\"4000\" tabStopUnit=\"HWPUNIT\" outlineShapeIDRef=\"1\" memoShapeIDRef=\"0\" textVerticalWidthHead=\"0\" masterPageCnt=\"0\"><hp:grid lineGrid=\"0\" charGrid=\"0\" wonggojiFormat=\"0\"/><hp:startNum pageStartsOn=\"BOTH\" page=\"0\" pic=\"0\" tbl=\"0\" equation=\"0\"/><hp:visibility hideFirstHeader=\"0\" hideFirstFooter=\"0\" hideFirstMasterPage=\"0\" border=\"SHOW_ALL\" fill=\"SHOW_ALL\" hideFirstPageNum=\"0\" hideFirstEmptyLine=\"0\" showLineNumber=\"0\"/><hp:lineNumberShape restartType=\"0\" countBy=\"0\" distance=\"0\" startNumber=\"0\"/><hp:pagePr landscape=\"WIDELY\" width=\"59528\" height=\"84186\" gutterType=\"LEFT_ONLY\"><hp:margin header=\"4252\" footer=\"4252\" gutter=\"0\" left=\"8504\" right=\"8504\" top=\"5668\" bottom=\"4252\"/><\/hp:pagePr><hp:footNotePr><hp:autoNumFormat type=\"DIGIT\" userChar=\"\" prefixChar=\"\" suffixChar=\")\" supscript=\"0\"/><hp:noteLine length=\"-1\" type=\"SOLID\" width=\"0.12 mm\" color=\"#000000\"/><hp:noteSpacing betweenNotes=\"283\" belowLine=\"567\" aboveLine=\"850\"/><hp:numbering type=\"CONTINUOUS\" newNum=\"1\"/><hp:placement place=\"EACH_COLUMN\" beneathText=\"0\"/><\/hp:footNotePr><hp:endNotePr><hp:autoNumFormat type=\"DIGIT\" userChar=\"\" prefixChar=\"\" suffixChar=\")\" supscript=\"0\"/><hp:noteLine length=\"14692344\" type=\"SOLID\" width=\"0.12 mm\" color=\"#000000\"/><hp:noteSpacing betweenNotes=\"0\" belowLine=\"567\" aboveLine=\"850\"/><hp:numbering type=\"CONTINUOUS\" newNum=\"1\"/><hp:placement place=\"END_OF_DOCUMENT\" beneathText=\"0\"/><\/hp:endNotePr><hp:pageBorderFill type=\"BOTH\" borderFillIDRef=\"1\" textBorder=\"PAPER\" headerInside=\"0\" footerInside=\"0\" fillArea=\"PAPER\"><hp:offset left=\"1417\" right=\"1417\" top=\"1417\" bottom=\"1417\"/><\/hp:pageBorderFill><hp:pageBorderFill type=\"EVEN\" borderFillIDRef=\"1\" textBorder=\"PAPER\" headerInside=\"0\" footerInside=\"0\" fillArea=\"PAPER\"><hp:offset left=\"1417\" right=\"1417\" top=\"1417\" bottom=\"1417\"/><\/hp:pageBorderFill><hp:pageBorderFill type=\"ODD\" borderFillIDRef=\"1\" textBorder=\"PAPER\" headerInside=\"0\" footerInside=\"0\" fillArea=\"PAPER\"><hp:offset left=\"1417\" right=\"1417\" top=\"1417\" bottom=\"1417\"/><\/hp:pageBorderFill><\/hp:secPr><hp:ctrl><hp:colPr id=\"\" type=\"NEWSPAPER\" layout=\"LEFT\" colCount=\"1\" sameSz=\"1\" sameGap=\"0\"/><\/hp:ctrl>", "hpf": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?><opf:package xmlns:ha=\"http://www.hancom.co.kr/hwpml/2011/app\" xmlns:hp=\"http://www.hancom.co.kr/hwpml/2011/paragraph\" xmlns:hp10=\"http://www.hancom.co.kr/hwpml/2016/paragraph\" xmlns:hs=\"http://www.hancom.co.kr/hwpml/2011/section\" xmlns:hc=\"http://www.hancom.co.kr/hwpml/2011/core\" xmlns:hh=\"http://www.hancom.co.kr/hwpml/2011/head\" xmlns:hhs=\"http://www.hancom.co.kr/hwpml/2011/history\" xmlns:hm=\"http://www.hancom.co.kr/hwpml/2011/master-page\" xmlns:hpf=\"http://www.hancom.co.kr/schema/2011/hpf\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:opf=\"http://www.idpf.org/2007/opf/\" xmlns:ooxmlchart=\"http://www.hancom.co.kr/hwpml/2016/ooxmlchart\" xmlns:hwpunitchar=\"http://www.hancom.co.kr/hwpml/2016/HwpUnitChar\" xmlns:epub=\"http://www.idpf.org/2007/ops\" xmlns:config=\"urn:oasis:names:tc:opendocument:xmlns:config:1.0\" version=\"\" unique-identifier=\"\" id=\"\"><opf:metadata><opf:title/><opf:language>ko<\/opf:language><opf:meta name=\"creator\" content=\"text\"/><opf:meta name=\"subject\" content=\"text\"/><opf:meta name=\"description\" content=\"text\"/><opf:meta name=\"lastsaveby\" content=\"text\"/><opf:meta name=\"CreatedDate\" content=\"text\">2026-12-11T06:30:44Z<\/opf:meta><opf:meta name=\"ModifiedDate\" content=\"text\">2026-12-11T06:30:44Z<\/opf:meta><opf:meta name=\"date\" content=\"text\"/><opf:meta name=\"keyword\" content=\"text\"/><\/opf:metadata><opf:manifest><opf:item id=\"header\" href=\"Contents/header.xml\" media-type=\"application/xml\"/><opf:item id=\"section0\" href=\"Contents/section0.xml\" media-type=\"application/xml\"/><opf:item id=\"settings\" href=\"settings.xml\" media-type=\"application/xml\"/><\/opf:manifest><opf:spine><opf:itemref idref=\"header\" linear=\"yes\"/><opf:itemref idref=\"section0\" linear=\"yes\"/><\/opf:spine><\/opf:package>", "ver": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?><hv:HCFVersion xmlns:hv=\"http://www.hancom.co.kr/hwpml/2011/version\" tagetApplication=\"WORDPROCESSOR\" major=\"5\" minor=\"1\" micro=\"1\" buildNumber=\"0\" os=\"1\" xmlVersion=\"1.5\" application=\"Hancom Office Hangul\" appVersion=\"13, 0, 0, 1408 WIN32LEWindows_10\"/>", "set": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?><ha:HWPApplicationSetting xmlns:ha=\"http://www.hancom.co.kr/hwpml/2011/app\" xmlns:config=\"urn:oasis:names:tc:opendocument:xmlns:config:1.0\"><ha:CaretPosition listIDRef=\"0\" paraIDRef=\"0\" pos=\"16\"/><\/ha:HWPApplicationSetting>", "cont": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?><ocf:container xmlns:ocf=\"urn:oasis:names:tc:opendocument:xmlns:container\" xmlns:hpf=\"http://www.hancom.co.kr/schema/2011/hpf\"><ocf:rootfiles><ocf:rootfile full-path=\"Contents/content.hpf\" media-type=\"application/hwpml-package+xml\"/><ocf:rootfile full-path=\"Preview/PrvText.txt\" media-type=\"text/plain\"/><ocf:rootfile full-path=\"META-INF/container.rdf\" media-type=\"application/rdf+xml\"/><\/ocf:rootfiles><\/ocf:container>", "man": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\" ?><odf:manifest xmlns:odf=\"urn:oasis:names:tc:opendocument:xmlns:manifest:1.0\"/>"}</script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
 <script>
 {
@@ -907,7 +954,7 @@ function recalc(){
       if(p&&!hasRank&&!s.out&&!p.out&&p.total===s.total&&p.att===s.att&&sub.every(k=>(p.sc[k]||0)===(s.sc[k]||0)))S.ties.push([p,s]);
     });
   }
-  renderUpload();renderBal();
+  renderUpload();renderBal();autoSave();
 }
 function groups(){
   const m={};
@@ -983,6 +1030,10 @@ function bookSummary(st){
   return Object.values(by).sort((a,b)=>a.cls-b.cls);
 }
 async function readFiles(files){
+  const wj=files.find(f=>/\.json$/i.test(f.name));
+  if(wj){try{const w=JSON.parse(await wj.text());if(!w||w.app!=='bunban')throw 0;if(S.students.length&&!confirm('지금 작업을 지우고 이 작업 파일을 불러올까요?'))return;workLoad(w);$('upMsg').innerHTML=`<p class="msg">${esc(wj.name)}: ${esc(workDesc(w))}을 불러왔습니다.</p>`;}catch(e){$('upMsg').innerHTML='<p class="warn">분반 작업 파일(.json)이 아니거나 읽을 수 없습니다.</p>';}return;}
+  for(const f of files){if(!/\.xlsx?$/i.test(f.name))continue;let wb;try{wb=XLSX.read(await f.arrayBuffer(),{type:'array'});}catch(e){continue;}
+    if(wb.SheetNames.some(n=>/^서식\s*1-\d+\s*반/.test(n))&&wb.SheetNames.some(n=>/^서식\s*2-\d+\s*반/.test(n))){await importForms(wb,f.name);return;}}
   if(!needCfg('upMsg'))return;
   const msgs=[],warns=[];let added=[];let soc=null;
   for(const f of files){
@@ -1112,6 +1163,7 @@ function rebuildSelectors(){
   $('stuNames').innerHTML=[...S.students].sort((a,b)=>a.cls-b.cls||a.name.localeCompare(b.name,'ko')).map(s=>`<option value="${esc(label(s))}"></option>`).join('');
 }
 function renderConds(){
+  autoSave();
   const M=cfg().nw,ng=S.groups.filter(g=>g.ids.length>1).length;$('nCond').textContent=ng?ng:'';if(S.students.length&&!S.res)setFlow(ng?2:1);
   const card=(g,i)=>{
     const ok=g.ids.length>=2;
@@ -1223,7 +1275,7 @@ function engine(){
 }
 function runAll(){
   if(!S.students.length)return;
-  S.res=engine();
+  S.res=engine();S.confirmed=false;
   tabOn('res',true);tabOn('stat',true);setFlow(3);
   $('runMsg').textContent=`${S.students.length}명 배정 완료 · 조정 ${S.res.log.length}건`;
   renderTabs();renderStats();
@@ -1387,6 +1439,7 @@ function renderTabs(){
   $('paper').innerHTML=renderModel(list[S.sub-1]);
   renderCnt();
   $('resTitle').textContent=`분반 결과 — ${cfg().grade}학년 ${clsList().length}개 반 → ${cfg().grade+1}학년 ${cfg().nw}개 반`;
+  autoSave();
 }
 $('fTabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;S.tab=t;S.sub=1;renderTabs();};
 $('subRow').onclick=e=>{const s=e.target.dataset.s;if(!s)return;S.sub=+s;renderTabs();};
@@ -1420,9 +1473,180 @@ function wbBuf(models){
   if(models.guide)XLSX.utils.book_append_sheet(wb,toSheet(models.guide),'안내');
   return XLSX.write(wb,{bookType:'xlsx',type:'array',bookSST:true,compression:true});
 }
+
+/* ---------- 한글(hwpx) 내보내기: 학교 분반 계획서 서식 모양 ---------- */
+const HWPX=(()=>{
+  let T=null;const tpl=()=>T||(T=JSON.parse($('hwpxTpl').textContent));
+  const xe=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const FONTS=[['굴림','TTF','FCAT_GOTHIC',6,0],['굴림체','TTF','FCAT_GOTHIC',6,9],['돋움','TTF','FCAT_GOTHIC',6,0],['한양궁서','HFT','FCAT_BRUSHSCRIPT',0,0],['한양그래픽','HFT','FCAT_SSERIF',0,0],['한양신명조','HFT','FCAT_MYUNGJO',0,0]];
+  const FID=Object.fromEntries(FONTS.map((f,i)=>[f[0],i+2]));
+  let id,R;  // 문서마다 새로 만드는 글자·문단·테두리 모양 목록
+  const reset=()=>{id=1000;R={cp:new Map(),pp:new Map(),bf:new Map()};};
+  const nid=()=>++id;
+  const reg=(m,k,base)=>{if(!m.has(k))m.set(k,base+m.size);return m.get(k);};
+  const CP=(f,sz,b)=>reg(R.cp,`${f}|${sz}|${b?1:0}`,7);
+  const PP=(al,ls)=>reg(R.pp,`${al}|${ls||160}`,20);
+  const LN={n:['NONE','0.1 mm'],t:['SOLID','0.12 mm'],k:['SOLID','0.4 mm'],d:['DOUBLE_SLIM','0.5 mm']};
+  const BF=(l,r,t,b,fill)=>reg(R.bf,`${l}${r}${t}${b}|${fill||''}`,4);
+  // 문단: st={f:글꼴,sz:크기,b:굵게,al:정렬,ls:줄간격}
+  const para=(txt,st)=>{const cp=CP(st.f,st.sz,st.b),pp=PP(st.al||'CENTER',st.ls);
+    return String(txt??'').split('\n').map(t=>`<hp:p id="${nid()}" paraPrIDRef="${pp}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="${cp}">${t?`<hp:t>${xe(t)}</hp:t>`:'<hp:t/>'}</hp:run></hp:p>`).join('');};
+  // 표: spec={w:[칸 너비], rows:[{h, cells:[{t,cs,rs,st,fill}]}], dV,kV,dH,kH: 겹선·굵은선 경계}
+  function table(spec){
+    const nc=spec.w.length,nr=spec.rows.length,occ=[...Array(nr)].map(()=>Array(nc).fill(false)),S=x=>new Set(x||[]);
+    const dV=S(spec.dV),kV=S(spec.kV),dH=S(spec.dH),kH=S(spec.kH);
+    const vEdge=c=>c===0||c===nc?'k':dV.has(c)?'d':kV.has(c)?'k':'t',hEdge=r=>r===0||r===nr?'k':dH.has(r)?'d':kH.has(r)?'k':'t';
+    let trs='';
+    spec.rows.forEach((row,r)=>{let c=0,tcs='';
+      for(const cell of row.cells){while(c<nc&&occ[r][c])c++;if(c>=nc)break;const cs=cell.cs||1,rs=cell.rs||1;
+        for(let i=r;i<Math.min(nr,r+rs);i++)for(let j=c;j<Math.min(nc,c+cs);j++)occ[i][j]=true;
+        let w=0;for(let j=c;j<c+cs;j++)w+=spec.w[j];let h=0;for(let i=r;i<r+rs;i++)h+=spec.rows[i].h;
+        const bf=BF(vEdge(c),vEdge(c+cs),hEdge(r),hEdge(r+rs),cell.fill||row.fill);
+        tcs+=`<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="${bf}"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">${para(cell.t,cell.st||row.st)}</hp:subList><hp:cellAddr colAddr="${c}" rowAddr="${r}"/><hp:cellSpan colSpan="${cs}" rowSpan="${rs}"/><hp:cellSz width="${w}" height="${h}"/><hp:cellMargin left="140" right="140" top="140" bottom="140"/></hp:tc>`;c+=cs;}
+      trs+=`<hp:tr>${tcs}</hp:tr>`;});
+    const TW=spec.w.reduce((a,b)=>a+b,0),TH=spec.rows.reduce((a,b)=>a+b.h,0);
+    return `<hp:p id="${nid()}" paraPrIDRef="${PP('CENTER',160)}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="${CP('한양신명조',10)}"><hp:tbl id="${nid()}" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="${nr}" colCnt="${nc}" cellSpacing="0" borderFillIDRef="${BF('n','n','n','n')}" noAdjust="0"><hp:sz width="${TW}" widthRelTo="ABSOLUTE" height="${TH}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:inMargin left="140" right="140" top="140" bottom="140"/>${trs}</hp:tbl><hp:t/></hp:run></hp:p>`;
+  }
+  // 한 서식 = 한 구역(쪽). blocks: [{p:글, st}] 또는 [{tbl:spec}]
+  function section(blocks){
+    let body=blocks.map(b=>b.tbl?table(b.tbl):para(b.p,b.st)).join('');
+    const sp=tpl().secPr.replace(/<hp:pagePr [^>]*>/,'<hp:pagePr landscape="WIDELY" width="59528" height="84188" gutterType="LEFT_ONLY">').replace(/<hp:margin [^>]*\/>/,'<hp:margin header="2836" footer="2836" gutter="0" left="4819" right="4819" top="2835" bottom="2835"/>');
+    body=body.replace('<hp:run ',`<hp:run charPrIDRef="0">${sp}</hp:run><hp:run `);
+    return tpl().secHead+body+'</hs:sec>';
+  }
+  function header(nsec){
+    let h=$('hwpxHead').textContent.replace(/secCnt="\d+"/,`secCnt="${nsec}"`);
+    const fx=FONTS.map((f,i)=>`<hh:font id="${i+2}" face="${f[0]}" type="${f[1]}" isEmbedded="0"><hh:typeInfo familyType="${f[2]}" weight="${f[3]}" proportion="${f[4]}" contrast="0" strokeVariation="${f[1]==='TTF'?1:0}" armStyle="${f[1]==='TTF'?1:0}" letterform="${f[1]==='TTF'?1:0}" midline="${f[1]==='TTF'?1:0}" xHeight="${f[1]==='TTF'?1:0}"/></hh:font>`).join('');
+    h=h.replace(/(<hh:fontface lang="\w+" fontCnt=")(\d+)(">)([\s\S]*?)(<\/hh:fontface>)/g,(m,a,n,b,inner,e)=>`${a}${+n+FONTS.length}${b}${inner}${fx}${e}`);
+    const cp0=h.match(/<hh:charPr id="0"[\s\S]*?<\/hh:charPr>/)[0],pp0=h.match(/<hh:paraPr id="0"[\s\S]*?<\/hh:paraPr>/)[0],bf3=h.match(/<hh:borderFill id="3"[\s\S]*?<\/hh:borderFill>/)[0];
+    const cps=[...R.cp].map(([k,i])=>{const [f,sz,b]=k.split('|'),fi=FID[f]??1;let x=cp0.replace('id="0"',`id="${i}"`).replace(/height="\d+"/,`height="${Math.round(sz*100)}"`).replace(/<hh:fontRef [^>]*\/>/,`<hh:fontRef hangul="${fi}" latin="${fi}" hanja="${fi}" japanese="${fi}" other="${fi}" symbol="${fi}" user="${fi}"/>`);if(b==='1')x=x.replace('<hh:underline','<hh:bold/><hh:underline');return x;}).join('');
+    const pps=[...R.pp].map(([k,i])=>{const [al,ls]=k.split('|');return pp0.replace('id="0"',`id="${i}"`).replace(/horizontal="\w+"/,`horizontal="${al}"`).replace(/<hh:lineSpacing type="PERCENT" value="\d+"/g,`<hh:lineSpacing type="PERCENT" value="${ls}"`);}).join('');
+    const bfs=[...R.bf].map(([k,i])=>{const [e,fill]=k.split('|'),[l,r,t,b]=[...e].map(x=>LN[x]);let x=bf3.replace('id="3"',`id="${i}"`).replace(/<hh:leftBorder [^>]*\/>/,`<hh:leftBorder type="${l[0]}" width="${l[1]}" color="#000000"/>`).replace(/<hh:rightBorder [^>]*\/>/,`<hh:rightBorder type="${r[0]}" width="${r[1]}" color="#000000"/>`).replace(/<hh:topBorder [^>]*\/>/,`<hh:topBorder type="${t[0]}" width="${t[1]}" color="#000000"/>`).replace(/<hh:bottomBorder [^>]*\/>/,`<hh:bottomBorder type="${b[0]}" width="${b[1]}" color="#000000"/>`);if(fill)x=x.replace('</hh:borderFill>',`<hc:fillBrush><hc:winBrush faceColor="${fill}" hatchColor="#999999" alpha="0"/></hc:fillBrush></hh:borderFill>`);return x;}).join('');
+    const add=(tag,items,n)=>{h=h.replace(new RegExp(`<hh:${tag} itemCnt="(\\d+)">`),(m,c)=>`<hh:${tag} itemCnt="${+c+n}">`);h=h.replace(`</hh:${tag}>`,items+`</hh:${tag}>`);};
+    add('charProperties',cps,R.cp.size);add('paraProperties',pps,R.pp.size);add('borderFills',bfs,R.bf.size);
+    return h;
+  }
+  // 압축하지 않는 zip (mimetype을 맨 앞에 그대로 둬야 한글이 엽니다)
+  const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+  const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+  function zip(files){
+    const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+    for(const [name,data] of files){const nb=enc.encode(name),db=typeof data==='string'?enc.encode(data):data,cr=crc32(db);
+      const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);h.setUint32(14,cr,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+      parts.push(new Uint8Array(h.buffer),nb,db);
+      const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);c.setUint32(16,cr,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+      cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length;}
+    const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+    return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/hwp+zip'});
+  }
+  function build(docs,title){
+    reset();const t=tpl(),secs=docs.map(section),now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+    const hpf=t.hpf.replace('<opf:title/>',`<opf:title>${xe(title)}</opf:title>`).replace(/\d{4}-\d\d-\d\dT[\d:]+Z/g,now)
+      .replace('<opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/>',secs.map((_,i)=>`<opf:item id="section${i}" href="Contents/section${i}.xml" media-type="application/xml"/>`).join(''))
+      .replace('<opf:itemref idref="section0" linear="yes"/>',secs.map((_,i)=>`<opf:itemref idref="section${i}" linear="yes"/>`).join(''));
+    const P='http://www.hancom.co.kr/hwpml/2016/meta/pkg#',part=f=>`<rdf:Description rdf:about=""><ns0:hasPart xmlns:ns0="${P}" rdf:resource="${f}"/></rdf:Description>`;
+    const rdf=`<?xml version="1.0" encoding="UTF-8" standalone="yes" ?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">${part('Contents/header.xml')}<rdf:Description rdf:about="Contents/header.xml"><rdf:type rdf:resource="${P}HeaderFile"/></rdf:Description>${secs.map((_,i)=>part(`Contents/section${i}.xml`)+`<rdf:Description rdf:about="Contents/section${i}.xml"><rdf:type rdf:resource="${P}SectionFile"/></rdf:Description>`).join('')}<rdf:Description rdf:about=""><rdf:type rdf:resource="${P}Document"/></rdf:Description></rdf:RDF>`;
+    return zip([['mimetype','application/hwp+zip'],['version.xml',t.ver],['Contents/header.xml',header(secs.length)],...secs.map((x,i)=>[`Contents/section${i}.xml`,x]),['Contents/content.hpf',hpf],['settings.xml',t.set],['META-INF/container.xml',t.cont],['META-INF/container.rdf',rdf],['META-INF/manifest.xml',t.man],['Preview/PrvText.txt',String(title)]]);
+  }
+  return {build};
+})();
+
+/* 서식별 한글 모양 (서울신양초 분반 계획서 서식의 칸 너비·줄 높이·글꼴) */
+const HS={
+  lab:{f:'한양그래픽',sz:12,al:'JUSTIFY',ls:130},lab2:{f:'굴림체',sz:12,al:'JUSTIFY',ls:160},
+  title:{f:'한양궁서',sz:24,al:'CENTER',ls:130},title2:{f:'굴림체',sz:20,b:1,al:'CENTER',ls:160},
+  line:{f:'한양신명조',sz:12,b:1,al:'CENTER',ls:150},line4:{f:'굴림',sz:12,b:1,al:'CENTER',ls:160},line5:{f:'굴림',sz:11,b:1,al:'JUSTIFY',ls:160},
+  note:{f:'한양신명조',sz:11,al:'JUSTIFY',ls:160},noteB:{f:'한양신명조',sz:11,b:1,al:'JUSTIFY',ls:160},
+  gh:{f:'한양그래픽',sz:11,b:1},h10:{f:'한양그래픽',sz:10},h11:{f:'한양그래픽',sz:11},g10:{f:'굴림',sz:10},g11:{f:'굴림',sz:11},g11b:{f:'굴림',sz:11,b:1},
+  gap:{f:'한양신명조',sz:11,b:1,al:'JUSTIFY',ls:150},gap4:{f:'한양신명조',sz:11,b:1,al:'JUSTIFY',ls:160},gapG:{f:'굴림',sz:11,b:1,al:'JUSTIFY',ls:160},gap5:{f:'한양신명조',sz:11,al:'JUSTIFY',ls:160},
+  d10:{f:'돋움',sz:10},d10b:{f:'돋움',sz:10,b:1},d11:{f:'돋움',sz:11},d12:{f:'돋움',sz:12},m11b:{f:'한양신명조',sz:11,b:1},
+};
+const BODY=72846; // A4 쪽에서 위아래 여백·머리말 꼬리말을 뺀 높이
+const fitH=(base,n,room)=>n?Math.max(1500,Math.min(base,Math.floor(room/n))):base;
+const colW=(total,fixed,n)=>Math.floor((total-fixed)/n);
+const classLine=(c,k,n)=>`${c.year}학년도 ( ${c.grade} )학년 ( ${k} )반  재적수( ${n} )명                 ${c.school}`;
+function itemLabel(t,all){if(String(t).length<=3)return t;const f=String(t)[0];return all.filter(x=>String(x)[0]===f).length===1?f:t;}
+function H1(k){
+  const c=cfg(),it=c.items,L=S.students.filter(s=>s.cls===k),boys=L.filter(s=>s.g==='남').sort(byNo),girls=L.filter(s=>s.g==='여').sort(byNo);
+  const side=24868,fix=2901+5465+(c.tie?2600:0),x=colW(side,fix,it.length+2),w1=[2901,5465,...it.map(()=>x),...(c.tie?[2600]:[]),x,side-fix-x*(it.length+1)];
+  const n=w1.length,N=Math.max(boys.length,girls.length),rh=fitH(2263,Math.max(N,1),BODY-13000-3081-2580-1800);
+  const hd=[{t:'번호',st:HS.h10},{t:'이름',st:HS.h10},...it.map(t=>({t:itemLabel(t,it),st:HS.g10})),...(c.tie?[{t:c.tie,st:{f:'굴림',sz:10,ls:115}}]:[]),{t:'계',st:HS.h10},{t:'순위',st:HS.h10}];
+  const one=s=>s?[s.no||'',s.name,...it.map(t=>s.sc[t]??0),...(c.tie?[s.att]:[]),s.total,s.rank]:Array(n).fill('');
+  const rows=[{h:3081,st:HS.gh,fill:'#F4DEEE',cells:[{t:`남자 ( ${boys.length} )명`,cs:n},{t:`여자 ( ${girls.length} )명`,cs:n}]},{h:2580,cells:[...hd,...hd]}];
+  for(let i=0;i<N;i++)rows.push({h:rh,st:HS.d11,cells:[...one(boys[i]),...one(girls[i])].map(t=>({t}))});
+  return [{p:'<서식 1>',st:HS.lab},{p:'',st:HS.lab},{p:`${ny()}학년도 학급 분반 기준 자료`,st:HS.title},{p:'',st:HS.gap},{p:classLine(c,k,L.length),st:HS.line},
+    {tbl:{w:[...w1,...w1],rows,dV:[n],kH:[2]}},
+    {p:`※ ${[...it,...(c.tie?[c.tie]:[])].join('·')} 점수를 적습니다. 계는 ${c.att?[...it,c.tie].join('·'):it.join('·')}의 합입니다.`,st:HS.note}];
+}
+function H2(k){
+  const c=cfg(),L=S.students.filter(s=>s.cls===k),boys=L.filter(s=>s.g==='남').sort(byRank),girls=L.filter(s=>s.g==='여').sort(byRank),N=Math.max(boys.length,girls.length);
+  const w1=[3042,6173,6788,8143],rh=fitH(2461,N,BODY-14200-2232-2580-3114);
+  const hd=['순위','이름','신학년 반','비고'].map(t=>({t,st:t==='신학년 반'?HS.g11:HS.h11}));
+  const one=s=>s?[{t:s.rank},{t:s.name},{t:NL(s.fin)},{t:s.note,st:HS.d11}]:[{t:''},{t:''},{t:''},{t:''}];
+  const rows=[{h:2232,st:HS.gh,fill:'#D1DEEF',cells:[{t:`남자 ( ${boys.length} )명`,cs:4},{t:`여자 ( ${girls.length} )명`,cs:4}]},{h:2580,fill:'#D1DEEF',cells:[...hd,...hd]}];
+  for(let i=0;i<N;i++)rows.push({h:rh,st:HS.d12,cells:[...one(boys[i]),...one(girls[i])]});
+  rows.push({h:3114,st:HS.gh,cells:[{t:'계'},{t:`${boys.length}명`},{t:''},{t:''},{t:'계'},{t:`${girls.length}명`},{t:''},{t:''}]});
+  return [{p:'<서식 2>',st:HS.lab},{p:'',st:HS.lab},{p:'분반 기준에 의한 학급 분반 자료',st:HS.title},{p:'',st:HS.gap},{p:classLine(c,k,L.length),st:HS.line},
+    {tbl:{w:[...w1,...w1],rows,dH:[1],kH:[2,rows.length-1],dV:[4]}},
+    {p:`※ 남학생은 자기반 +${c.bo}, 여학생은 자기반 +${c.go}으로 시작하여 반 배정을 실시함`,st:HS.note},{p:'※ 비고란에 특수, 다문화, 복지, 쌍생아, 생활지도, 전출 예정 기록',st:HS.noteB}];
+}
+function H3(k){
+  const c=cfg(),M=c.nw,L=S.students.filter(s=>s.cls===k),boys=L.filter(s=>s.g==='남').sort(byNo),girls=L.filter(s=>s.g==='여').sort(byNo),N=Math.max(boys.length,girls.length);
+  const w1=[3042,8154,6222,5030],rh=fitH(2259,N,BODY-14200-2232-2812-9800);
+  const hd=[{t:'출석번호',st:HS.h11},{t:'이름',st:HS.h11},{t:`${ny()}\n신학년 반`,st:{f:'굴림',sz:11,ls:100}},{t:'비고',st:HS.h11}];
+  const one=s=>s?[{t:s.no||''},{t:s.name},{t:NL(s.fin)},{t:s.note,st:HS.d11}]:[{t:''},{t:''},{t:''},{t:''}];
+  const rows=[{h:2232,st:HS.gh,fill:'#E1EFD3',cells:[{t:`남자 ( ${boys.length} )명`,cs:4},{t:`여자 ( ${girls.length} )명`,cs:4}]},{h:2812,fill:'#E1EFD3',cells:[...hd,...hd]}];
+  for(let i=0;i<N;i++)rows.push({h:rh,st:HS.d12,cells:[...one(boys[i]),...one(girls[i])]});
+  const ks=[...Array(M)].map((_,i)=>i+1),cnt=(g,kk)=>L.filter(s=>s.fin===kk&&(!g||s.g===g)).length,x=colW(45558,4945+4379,M);
+  const st2=[{h:1948,st:HS.g11b,cells:[{t:'신 반'},...ks.map(kk=>({t:NL(kk)})),{t:'계'}]},
+    ...[['남','남'],['여','여'],['계',null]].map(([lb,g])=>({h:1948,cells:[{t:lb,st:HS.g11b},...ks.map(kk=>({t:cnt(g,kk),st:g?HS.d12:HS.g11b})),{t:L.filter(s=>!g||s.g===g).length,st:HS.g11b}]}))];
+  return [{p:'<서식 3>',st:HS.lab},{p:'',st:HS.lab},{p:`${c.year} 학급 출석부 일람표(NEIS용)`,st:HS.title},{p:'',st:HS.gap},{p:classLine(c,k,L.length),st:HS.line},
+    {tbl:{w:[...w1,...w1],rows,dH:[1],kH:[2],dV:[4]}},
+    {p:`* ${ny()}학년도 ( ${c.grade+1} )학년 신학년 반 통계 — ${c.grade}학년 ${k}반 학생`,st:{f:'굴림체',sz:12,al:'JUSTIFY',ls:160}},
+    {tbl:{w:[4945,...ks.map(()=>x),45558-4945-x*M],rows:st2,kH:[1,3],kV:[1,M+1]}}];
+}
+function H4(k){
+  const c=cfg(),L=S.students.filter(s=>s.fin===k).sort((a,b)=>(a.out-b.out)||a.name.localeCompare(b.name,'ko')||(a.g<b.g?-1:1)||a.cls-b.cls);
+  const rh=fitH(2143,L.length,BODY-14500-3460-2143),G={fill:'#E1EFD3',st:HS.g11b};
+  const rows=[{h:1700,...G,cells:[{t:'번호',rs:2},{t:'성별',rs:2},{t:'성  명',cs:2},{t:`구반(${c.year})`,rs:2},{t:'비  고',rs:2}]},{h:1760,...G,cells:[{t:'남자'},{t:'여자'}]}];
+  L.forEach((s,i)=>rows.push({h:rh,st:HS.d12,cells:[{t:i+1,st:HS.m11b},{t:s.g},{t:s.g==='남'?s.name:''},{t:s.g==='여'?s.name:''},{t:`${c.grade}-${s.cls}`},{t:s.note,st:HS.d11}]}));
+  const b=L.filter(s=>s.g==='남').length;
+  rows.push({h:2143,st:HS.g11b,cells:[{t:'계'},{t:''},{t:b},{t:L.length-b},{t:L.length},{t:''}]});
+  return [{p:'<서식 4>',st:HS.lab2},{p:'',st:HS.lab2},{p:`${ny()}학년도 (가)출석부`,st:HS.title2},{p:'',st:HS.gap4},{p:`신 제   ${c.grade+1}학년   ${k}반                                    작성자             (인)`,st:HS.line4},{p:'',st:HS.gapG},
+    {tbl:{w:[6634,6635,8344,8344,7915,9044],rows,kH:[2,rows.length-1]}},
+    {p:'전출예정 학생은 맨끝번호로 배치, 가나다순으로 출석번호 부여',st:{...HS.m11b,al:'LEFT'}}];
+}
+function H5(){
+  const c=cfg(),M=c.nw,old=[...Array(Math.max(c.cur,...clsList()))].map((_,i)=>i+1),x=colW(49629,4990+5090+4619,old.length);
+  const nB=M+2,rh=fitH(2131,nB*3,BODY-12500-2882),P={fill:'#EBDEF1',st:HS.d10b},O={fill:'#FFCC99',st:HS.d10b};
+  const rows=[{h:2882,...P,cells:[{t:`${c.year} →\n${ny()} ↓`,cs:2},...old.map(k=>({t:`${k}반`})),{t:`${ny()}\n반별 계`}]}];
+  const cnt=f=>S.students.filter(f).length,kH=[1];
+  const block=(title,pick)=>{['남','여',null].forEach((g,i)=>{const v=old.map(k=>pick(k,g)),tot=v.reduce((a,b)=>a+b,0),st=g?HS.d10:HS.d10b;
+    rows.push({h:rh,cells:[...(i===0?[{t:title,rs:3,...O}]:[]),{t:g||'계',st},...v.map(t=>({t,st})),{t:tot,st:HS.d10b}]});});kH.push(rows.length);};
+  for(let k=1;k<=M;k++)block(`${ny()}\n${k}반`,(o,g)=>cnt(s=>s.fin===k&&s.cls===o&&(!g||s.g===g)));
+  block(`${c.year}\n반별 계`,(o,g)=>cnt(s=>s.cls===o&&(!g||s.g===g)));
+  block('전출\n예정',(o,g)=>cnt(s=>s.out&&s.cls===o&&(!g||s.g===g)));
+  return [{p:'<서식 5>',st:{...HS.lab2,al:'LEFT'}},{p:'학년별 분반 통계',st:HS.title2},{p:'',st:HS.gap5},{p:`${ny()}학년도                               ${c.year}학년도( ${c.grade} )학년 학년부장             (인)`,st:HS.line5},{p:'',st:HS.line5},
+    {tbl:{w:[4990,5090,...old.map(()=>x),49629-4990-5090-x*old.length],rows,kH,kV:[2,old.length+2]}},
+    {p:'※ 전출 예정 학생도 신학년 반에 배정되어 위 반별 인원에 포함되어 있습니다.',st:HS.note}];
+}
+function hwpDocs(t){
+  if(t==='1')return clsList().map(H1);
+  if(t==='2')return clsList().map(H2);
+  if(t==='3')return clsList().map(H3);
+  if(t==='4')return [...Array(cfg().nw)].map((_,i)=>H4(i+1));
+  return [H5()];
+}
+
 async function saveWb(models,fname,pre){
   const buf=pre||wbBuf(models);
-  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  return saveBlob(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname);
+}
+async function saveHwpx(models,fname){
+  let blob;try{blob=HWPX.build(models,fname.replace(/\.hwpx$/,''));}catch(e){flash('한글 파일을 만들지 못했습니다: '+e.message);return;}
+  return saveBlob(blob,fname);
+}
+async function saveBlob(blob,fname){
   const msg=$('dlMsg');
   if(dl){try{await dl.save({filename:fname,data:blob});flash(`${fname} 저장했습니다.`);return;}catch(e){if(e&&e.code==='declined'){flash('저장을 취소했습니다.');return;}if(e&&e.code==='host_unavailable'){flash('이 앱에서는 파일을 저장할 수 없습니다. 브라우저나 컴퓨터에서 열어 주세요.');return;}}}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);flash(`${fname} 내려받기를 시작했습니다.`);}catch(e){flash('이 화면에서는 내려받기가 막혀 있습니다.');}
@@ -1451,10 +1675,14 @@ function guideModel(){
 function tplOpts(){const c=cfg(),el=$('tplCls'),v=el.value;el.innerHTML='<option value="0">모든 반을 한 파일로</option>'+[...Array(c.cur)].map((_,i)=>`<option value="${i+1}">${c.grade?c.grade+'-':''}${i+1}반 담임용 (그 반 시트만)</option>`).join('');el.value=+v<=c.cur?v:'0';}
 tplOpts();$('cCur').addEventListener('change',tplOpts);$('cGrade').addEventListener('change',tplOpts);
 $('bTpl').onclick=()=>{if(!needCfg('dlMsg'))return;const c=cfg(),one=+$('tplCls').value,ms=one?[F1(one,true)]:[...Array(c.cur)].map((_,i)=>F1(i+1,true));ms.push(pairModel('avoid'),pairModel('twin'));ms.guide=guideModel();saveWb(ms,`${ny()}학년도_분반기준자료_${c.grade}학년${one?'_'+one+'반':''}.xlsx`);};
-document.querySelector('.dlrow').onclick=e=>{
+document.querySelector('.dlrows').onclick=e=>{
   const c=cfg(),base=`${ny()}학년도_분반_${c.grade}학년`;
-  if(e.target.id==='dAll'){saveWb(['1','2','3','4','5'].flatMap(modelsFor),`${base}_서식1-5_전체.xlsx`).then(()=>setFlow(4));return;}
-  const t=e.target.dataset.dl;if(t)saveWb(modelsFor(t),`${base}_서식${t}.xlsx`);
+  if(e.target.id==='dAll'){const fn=`${base}_서식1-5_전체.xlsx`,buf=wbBuf(['1','2','3','4','5'].flatMap(modelsFor));saveWb(null,fn,buf).then(()=>confirmSave(fn,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})));return;}
+  if(e.target.id==='hwAll'){const fn=`${base}_서식1-5_전체.hwpx`;let blob;try{blob=HWPX.build(['1','2','3','4','5'].flatMap(hwpDocs),fn.replace(/\.hwpx$/,''));}catch(err){flash('한글 파일을 만들지 못했습니다: '+err.message);return;}saveBlob(blob,fn).then(()=>confirmSave(fn,blob));return;}
+  if(e.target.id==='wkDrive'){e.target.disabled=true;workToDrive('중간 저장',false,[]).then(()=>flash('지금 분반 작업을 드라이브 ‘분반 작업 기록’ 폴더에 남겼습니다. 제출함 탭에서 다시 불러올 수 있습니다.')).catch(err=>flash(err.message)).finally(()=>{e.target.disabled=false;});return;}
+  if(e.target.id==='wkFile'){const c2=cfg();saveBlob(new Blob([JSON.stringify(workSnap('파일 저장'))],{type:'application/json'}),`${ny()}학년도_분반작업_${c2.grade}학년_${new Date().toISOString().slice(0,16).replace(/[-:T]/g,'')}.json`);return;}
+  const t=e.target.dataset.dl;if(t){saveWb(modelsFor(t),`${base}_서식${t}.xlsx`);return;}
+  const h=e.target.dataset.hw;if(h)saveHwpx(hwpDocs(h),`${base}_서식${h}.hwpx`);
 };
 
 /* ---------- 점검 통계 ---------- */
@@ -1502,6 +1730,97 @@ function chk(){
   for(const [a,b] of (S.ties||[]))out.push({ok:true,t:`완전 동점 ${a.cls}반 ${a.g} ${a.rank}·${b.rank}위 ${a.name}·${b.name} — 가나다순으로 정함, 학년 협의 때 확인`});
   return out;
 }
+/* ---------- 내려받았던 서식 1~5 합본으로 분반 되살리기 ---------- */
+async function importForms(wb,fname){
+  const rows=n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});
+  const s1=wb.SheetNames.filter(n=>/^서식\s*1-\d+\s*반/.test(n)),s2=wb.SheetNames.filter(n=>/^서식\s*2-\d+\s*반/.test(n)),s4=wb.SheetNames.filter(n=>/^서식\s*4-/.test(n));
+  if(S.students.length&&!confirm(`${fname}에서 분반 결과를 되살릴까요?\n지금 화면의 학생 자료와 분반 결과는 이 파일 내용으로 바뀝니다.`))return;
+  // 설정: 학년도·학년·학교, 학급 수, 점수 항목, 시작 반(+1, +2)
+  const R1=rows(s1[0]),info=R1.flat().map(String).find(v=>/\d+\s*학년도\s*\(/.test(v))||'',school=(R1.find(r=>r.some(v=>/\d+\s*학년도\s*\(/.test(String(v))))||[]).map(String).filter(v=>v.trim()&&!/학년도/.test(v)).pop()||'';
+  const my=info.match(/(\d{4})\s*학년도/),mg=info.match(/\(\s*(\d+)\s*\)\s*학년/);
+  const hr=R1.findIndex(r=>r.some(v=>norm(v)==='이름')),H=(R1[hr]||[]).map(v=>String(v).trim()),iN=H.findIndex(v=>norm(v)==='이름'),iT=H.findIndex((v,i)=>i>iN&&norm(v)==='계');
+  const mid=H.slice(iN+1,iT>0?iT:iN+1),tie=mid.find(v=>/태도/.test(v))||'',items=mid.filter(v=>v&&v!==tie);
+  const s2txt=rows(s2[0]).flat().map(String).join(' '),mo=s2txt.match(/남학생은\s*자기반\s*\+\s*(\d+).*?여학생은\s*자기반\s*\+\s*(\d+)/);
+  const clsOf=n=>+((n.match(/(\d+)\s*반/)||[])[1]||0),newN=s4.length||Math.max(0,...s2.flatMap(n=>rows(n).flat().map(v=>+((String(v).match(/^\d+-(\d+)$/)||[])[1]||0))));
+  if(my)$('cYear').value=my[1];if(mg)$('cGrade').value=mg[1];if(school)$('cSchool').value=school.trim();
+  $('cCur').value=Math.max(...s1.map(clsOf));if(newN)$('cNew').value=newN;if(mo){$('cBoy').value=mo[1];$('cGirl').value=mo[2];}
+  saveCfg();if(items.length)S.items=items;$('cTie').value=tie;saveItems();renderItems();if(typeof tplOpts==='function')tplOpts();
+  // 신학년 반: 서식 2 (왼쪽 남자, 오른쪽 여자)
+  const fin=new Map();
+  for(const n of s2){const k=clsOf(n),R=rows(n),h=R.findIndex(r=>r.some(v=>norm(v)==='신학년반'));if(h<0)continue;
+    const nc=R[h].map((v,i)=>norm(v)==='이름'?i:-1).filter(i=>i>=0),fc=R[h].map((v,i)=>norm(v)==='신학년반'?i:-1).filter(i=>i>=0);
+    nc.forEach((c,b)=>{const g=b===0?'남':'여',f=fc[b];for(const r of R.slice(h+1)){const nm=norm(r[c]);if(!nm||nm==='계'||/명$/.test(nm))continue;const m=String(r[f]).match(/(\d+)\s*$/);if(m)fin.set(`${k}|${g}|${nm}`,+m[1]);}});}
+  // 학생: 서식 1 시트만 읽음
+  const nb=XLSX.utils.book_new();s1.forEach(n=>XLSX.utils.book_append_sheet(nb,wb.Sheets[n],n.replace(/^서식\s*1-/,'')));
+  const file=new File([XLSX.write(nb,{type:'array',bookType:'xlsx'})],fname.replace(/\.xlsx?$/i,'')+' (되살림).xlsx');file.from='서식 합본';
+  S.students=[];S.groups=[];S.pend=[];S.files={};S.pins={};S.res=null;
+  if(S.hub&&S.hub.role==='admin'){try{S.hubGroups=(await hubGet(S.hub,{a:'groups'})).groups;pushHubGroups();}catch(e){}}
+  await readFiles([file]);
+  if(!S.students.length)return;
+  runAll();
+  const M=cfg().nw;let got=0,moved=0;
+  for(const x of S.students){const k=fin.get(`${x.cls}|${x.g}|${norm(x.name)}`);if(k>=1&&k<=M){got++;if(x.fin!==k){S.pins[x.id]=k;moved++;}x.fin=k;}}
+  renderTabs();renderStats();showTab('res');autoSave();
+  const ng=S.groups.filter(g=>g.ids.length>1).length;
+  $('upMsg').innerHTML=`<p class="msg">${esc(fname)}에서 분반을 되살렸습니다: ${S.students.length}명 중 ${got}명의 신학년 반을 서식 2 그대로 넣었습니다${moved?` (자동 배정과 다른 ${moved}명은 ‘옮긴 학생’으로 표시)`:''}.</p>`
+    +(got<S.students.length?`<p class="warn">서식 2에서 신학년 반을 찾지 못한 ${S.students.length-got}명은 자동 배정 결과로 두었습니다.</p>`:'')
+    +`<p class="${ng?'msg':'warn'}">${ng?`같은 반 피하기·쌍생아 그룹 ${ng}개를 다시 넣었습니다 (비고의 쌍생아${S.hub&&S.hub.role==='admin'?'와 제출함 공동 목록':''}에서).`:'서식 파일에는 같은 반 피하기 그룹이 없습니다. 배정 조건 탭에서 다시 넣어 주세요.'}</p>`;
+}
+
+/* ---------- 분반 작업 저장·불러오기 ---------- */
+const WK='bunban-work';let wkTimer=null,wkReady=false;
+function workSnap(label){
+  const g=id=>$(id).checked;
+  return {app:'bunban',v:1,time:new Date().toISOString(),label:label||'',confirmed:!!S.confirmed,
+    cfg:Object.fromEntries(CFG_IDS.map(id=>[id,$(id).value])),items:S.items.slice(),tie:$('cTie').value,
+    opts:{att:g('oAtt'),rank:g('oRank'),size:g('oSize'),same:g('oSame'),adj:g('oAdj'),win:$('oWin').value,low:$('oLow').value},
+    bal:{on:[...S.bal.on],custom:S.bal.custom.slice()},
+    students:S.students.map(x=>({id:x.id,cls:x.cls,g:x.g,no:x.no,name:x.name,sc:x.sc,att:x.att,rankIn:x.rankIn,note:x.note,src:x.src})),
+    groups:S.groups.map(x=>({...x,ids:x.ids.slice()})),pend:S.pend,
+    files:Object.fromEntries(Object.entries(S.files).map(([n,f])=>[n,{time:f.time,groups:f.groups,from:f.from==='직접 입력'||f.from==='내 컴퓨터'?'작업 기록':f.from}])),
+    pins:{...S.pins},fin:S.res?Object.fromEntries(S.students.map(x=>[x.id,x.fin])):null};
+}
+function workDesc(w){const n=(w.students||[]).length,cl=new Set((w.students||[]).map(x=>x.cls)).size;return `${new Date(w.time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})} 저장 · ${cl}개 반 ${n}명 · ${w.confirmed?'확정':w.fin?'분반 완료':'분반 전'}`;}
+function autoSave(){if(!wkReady||document.body.classList.contains('tmode'))return;clearTimeout(wkTimer);wkTimer=setTimeout(()=>{try{if(S.students.length)localStorage.setItem(WK,JSON.stringify(workSnap('자동 저장')));}catch(e){}},600);}
+function workLoad(w){
+  wkReady=false;
+  try{
+    for(const id of CFG_IDS)if(w.cfg&&w.cfg[id]!==undefined)$(id).value=w.cfg[id];saveCfg();
+    if(w.items&&w.items.length)S.items=w.items.slice();$('cTie').value=w.tie??$('cTie').value;saveItems();renderItems();
+    const o=w.opts||{};['oAtt:att','oRank:rank','oSize:size','oSame:same','oAdj:adj'].forEach(x=>{const [id,k]=x.split(':');if(o[k]!==undefined)$(id).checked=!!o[k];});
+    if(o.win!==undefined)$('oWin').value=o.win;if(o.low!==undefined)$('oLow').value=o.low;
+    if(w.bal){S.bal.on=new Set(w.bal.on||[]);S.bal.custom=w.bal.custom||[];saveBal();}
+    S.students=(w.students||[]).map(x=>({...x,sc:{...x.sc}}));S.groups=(w.groups||[]).map(x=>({...x,ids:x.ids.slice()}));S.pend=w.pend||[];
+    S.files=Object.fromEntries(Object.entries(w.files||{}).map(([n,f])=>[n,{...f}]));S.pins={...(w.pins||{})};S.res=null;lockRes();
+    if(typeof tplOpts==='function')tplOpts();ruleText();recalc();autoTwins();rebuildSelectors();renderConds();renderFiles();
+    if(w.fin&&S.students.length){
+      runAll();
+      // 저장할 때의 반 배정을 그대로 되살림 (자동 조정을 다시 돌리지 않음)
+      const M=cfg().nw;let ch=0;S.students.forEach(x=>{const k=+w.fin[x.id];if(k>=1&&k<=M&&x.fin!==k){x.fin=k;ch++;}});
+      if(ch){renderTabs();renderStats();}
+      S.confirmed=!!w.confirmed;if(S.confirmed)setFlow(4);
+    }
+  }finally{wkReady=true;}
+  autoSave();renderWorkBar(w);
+}
+function renderWorkBar(w){const b=$('workBar');if(!b)return;if(!w){b.hidden=true;return;}b.hidden=false;
+  b.innerHTML=`지난 작업을 불러왔습니다 — ${esc(workDesc(w))} <button class="ghost" id="wkNew">새로 시작</button>`;}
+document.addEventListener('click',e=>{if(e.target.id!=='wkNew')return;if(!confirm('지금 작업(학생 자료·배정 조건·분반 결과)을 이 컴퓨터에서 지우고 새로 시작할까요?\n드라이브에 저장한 기록은 그대로 남습니다.'))return;
+  try{localStorage.removeItem(WK);}catch(err){}location.reload();});
+async function workToDrive(label,confirmed,files){
+  if(!S.hub||S.hub.role!=='admin')throw new Error('제출함에 연결되어 있지 않습니다.');
+  if(S.hubSt&&S.hubSt.ver<5)throw new Error('제출함 코드가 예전 버전이라 드라이브에 작업을 남길 수 없습니다. 제출함 탭에서 코드를 새 버전으로 바꿔 주세요.');
+  const fs=[];for(const f of files||[])fs.push({name:f.name,mime:f.blob.type,b64:b64of(await f.blob.arrayBuffer())});
+  const j=await hubPost(S.hub,{a:'saveWork',label,confirmed:!!confirmed,json:JSON.stringify(workSnap(label)),files:fs,n:S.students.length});
+  S.hubWorks=j.works;if($('hubBox')&&S.hubSt)$('hubBox').innerHTML=adminHtml();return j;
+}
+async function confirmSave(fname,blob){
+  S.confirmed=true;setFlow(4);autoSave();
+  if(!S.hub||S.hub.role!=='admin'){flash(`${fname} 내려받기를 시작했습니다. 제출함에 연결하면 확정본이 드라이브에도 남습니다. 지금은 ‘작업 파일 내려받기’로 보관하세요.`);return;}
+  try{await workToDrive('확정',true,[{name:fname,blob}]);flash(`${fname}을(를) 내려받고, 확정본과 분반 작업을 드라이브 ‘분반 작업 기록’ 폴더에 남겼습니다.`);}
+  catch(e){flash(`${fname}은(는) 내려받았지만 드라이브에 남기지 못했습니다: ${e.message}`);}
+}
+
 /* ---------- 결과에서 바로 옮기기 ---------- */
 let popId=null,popY=0,popTd=null;
 function relations(s){
@@ -1580,7 +1899,7 @@ function undo(){
 }
 function moveTo(s,k){
   const from=s.fin;snap(`${s.name} ${NL(from)} → ${NL(k)}`);
-  S.pins[s.id]=k;s.fin=k;s.pinned=true;renderTabs();renderStats();
+  S.pins[s.id]=k;s.fin=k;s.pinned=true;S.confirmed=false;renderTabs();renderStats();
   const no=S.students.filter(x=>x.fin===k).sort((a,b)=>(a.out-b.out)||a.name.localeCompare(b.name,'ko')||(a.g<b.g?-1:1)||a.cls-b.cls).indexOf(s)+1;
   toast(`${s.name}: ${NL(from)} → ${NL(k)}. ${NL(from)}·${NL(k)}반 출석번호를 가나다순으로 다시 매겼습니다 (${NL(k)}반 ${no}번).`);
 }
@@ -1588,7 +1907,7 @@ $('pop').addEventListener('mouseover',e=>{const b=e.target.closest('button[data-
 $('pop').addEventListener('focusin',e=>{const b=e.target.closest('button[data-go]');if(b&&/^\d+$/.test(b.dataset.go)&&$('swBox')){const s=find(popId);if(s&&$('swBox').dataset.k!==b.dataset.go){$('swBox').dataset.k=b.dataset.go;$('swBox').innerHTML=swapHtml(s,+b.dataset.go);}}});
 function swapTo(s,o){
   const a=s.fin,k=o.fin;snap(`${s.name} ↔ ${o.name}`);
-  S.pins[s.id]=k;S.pins[o.id]=a;s.fin=k;o.fin=a;s.pinned=o.pinned=true;renderTabs();renderStats();
+  S.pins[s.id]=k;S.pins[o.id]=a;s.fin=k;o.fin=a;s.pinned=o.pinned=true;S.confirmed=false;renderTabs();renderStats();
   toast(`교환: ${s.name} ${NL(a)} → ${NL(k)}, ${o.name} ${NL(k)} → ${NL(a)}. 두 반 출석번호를 가나다순으로 다시 매겼습니다.`);
 }
 $('pop').addEventListener('click',e=>{
@@ -1877,8 +2196,11 @@ function adminHtml(){
     <p class="mut" id="hMsg">${st?`${n}/${c.cur}개 반 제출`:'제출 현황을 불러오는 중…'}</p>
     <div class="scroll"><table class="hub"><tr><th>반</th><th>상태</th><th>파일 (마우스를 올리면 인원)</th><th>제출자</th><th>시각</th><th></th></tr>${rows}</table></div>
     ${st&&st.ver>=4?`<p class="mut" style="margin-top:6px">제출된 반 자료는 <a href="${esc(st.sheetUrl||'#')}" target="_blank" rel="noopener">구글 시트</a>의 <b>‘N반 자료’ 탭</b>에도 들어갑니다. 탭에서 이름·성별·점수·비고를 고치거나 학생 줄을 더하고 지운 뒤 <b>제출된 자료 모두 불러오기</b>를 누르면 그대로 반영됩니다. 같은 반을 다시 제출하면 그 탭은 새 자료로 바뀝니다.</p>`:''}
-    ${st&&st.ver<4?`<p class="warn" style="margin-top:10px">제출함 코드가 예전 버전이라 ${[st.ver<2?'‘같은 반 피하기·쌍생아 공동 입력’':'',st.ver<3?'‘잘못 낸 제출 삭제’':'','‘구글 시트에서 고친 내용 불러오기’'].filter(Boolean).join(', ')}가 꺼져 있습니다. 아래 ‘제출함 코드 다시 보기’의 코드로 Apps Script를 바꾸고 <b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</b>를 눌러 주세요. 웹 앱 주소와 링크는 그대로입니다.</p>`:''}
+    ${st&&st.ver<5?`<p class="warn" style="margin-top:10px">제출함 코드가 예전 버전이라 ${[st.ver<2?'‘같은 반 피하기·쌍생아 공동 입력’':'',st.ver<3?'‘잘못 낸 제출 삭제’':'',st.ver<4?'‘구글 시트에서 고친 내용 불러오기’':'','‘분반 작업 드라이브 기록’'].filter(Boolean).join(', ')}가 꺼져 있습니다. 아래 ‘제출함 코드 다시 보기’의 코드로 Apps Script를 바꾸고 <b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</b>를 눌러 주세요. 웹 앱 주소와 링크는 그대로입니다.</p>`:''}
     ${S.hubGroups?`<h3 class="sub">선생님들이 넣은 같은 반 피하기 · 쌍생아</h3><div class="scroll"><table class="hub"><tr><th>종류</th><th>학생</th><th>사유</th><th>입력</th></tr>${S.hubGroups.map(g=>`<tr><td>${g.kind==='avoid'?'같은 반 피하기':'쌍생아 · '+(g.mode==='together'?'합반':'분리')} ${esc(gLabel(g,S.hubGroups))}</td><td>${g.members.map(m=>`${c.grade}-${m.cls} ${esc(m.name)}`).join(', ')}</td><td>${esc(g.why||'')}</td><td>${esc(g.by||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">아직 없습니다.</td></tr>'}</table></div><p class="mut">‘제출된 자료 모두 불러오기’를 누르면 배정 조건에 함께 들어갑니다. 고치거나 지우려면 구글 시트의 ‘같은 반 피하기·쌍생아’ 탭에서 삭제(Y) 칸에 Y를 적으세요.</p>`:''}
+    <h3 class="sub">분반 작업 기록 (드라이브)</h3>
+    ${st&&st.ver>=5?`<p class="mut">‘서식 1~5 전체’를 내려받으면(확정) 그 파일과 분반 작업이 드라이브 ‘분반 작업 기록’ 폴더에 함께 남습니다. 분반 결과 화면의 <b>드라이브에 작업 저장</b>으로 중간에 남길 수도 있습니다. <b>불러오기</b>를 누르면 그때의 학생 자료·배정 조건·옮긴 학생까지 그대로 돌아와 이어서 고칠 수 있습니다.</p>
+    ${(S.hubWorks||[]).length?`<div class="scroll"><table class="hub"><tr><th>저장 시각</th><th>구분</th><th>학생</th><th>서식 파일</th><th></th></tr>${S.hubWorks.map(w=>`<tr><td>${new Date(w.time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${w.confirmed?'<b class="ok">확정</b>':esc(w.label)}</td><td>${w.n}명</td><td>${w.files.map(f=>`<button class="ghost" data-wfile="${esc(f.id)}" data-name="${esc(f.name)}" style="font-size:12.5px">${esc(f.name.replace(/^.*_(서식)/,'$1'))}</button>`).join(' ')||'—'}</td><td><button class="ghost" data-wload="${esc(w.id)}">불러오기</button></td></tr>`).join('')}</table></div>`:'<p class="mut">아직 저장한 분반 작업이 없습니다.</p>'}`:'<p class="mut">제출함 코드를 새 버전으로 바꾸면 분반 작업을 드라이브에 남기고 다시 불러올 수 있습니다.</p>'}
     <h3 class="sub">학년부장 반 제출 · 그룹 함께 보기</h3>
     <p class="mut">왼쪽 ‘자료 올리기’나 직접 입력 탭에서 넣은 자료는 이 컴퓨터에서만 쓰입니다. 반별 제출 현황과 담임 선생님 화면에 보이게 하려면 <b>제출함에 내기</b>를 누르세요.</p>
     ${(()=>{const L=localFiles();if(!L.length)return '<p class="mut">왼쪽에서 올린 파일이 없습니다.</p>';return `<div class="scroll"><table class="hub"><tr><th>이 컴퓨터에서 올린 자료</th><th>반·인원</th><th></th></tr>${L.map(f=>{const done=st&&f.cls&&st.subs.some(v=>Number(v.cls)===f.cls);return `<tr><td>${esc(f.name)} <span class="mut">(${esc(f.from)})</span></td><td>${f.rows.map(x=>`${c.grade}-${x.cls}반 ${x.b+x.g}명`).join(', ')}</td><td><button class="${done?'ghost':''}" data-lsub="${esc(f.name)}" ${st?'':'disabled'}>${done?'다시 내기':'제출함에 내기'}</button></td></tr>`;}).join('')}</table></div>`;})()}
@@ -1892,7 +2214,7 @@ function adminHtml(){
     <div id="hCodeBox"></div>`;
 }
 async function refreshHub(){
-  try{S.hubSt=await hubGet(S.hub,{a:'status'});try{S.hubGroups=(await hubGet(S.hub,{a:'groups'})).groups;}catch(e){S.hubGroups=null;}$('hubBox').innerHTML=adminHtml();}
+  try{S.hubSt=await hubGet(S.hub,{a:'status'});try{S.hubGroups=(await hubGet(S.hub,{a:'groups'})).groups;}catch(e){S.hubGroups=null;}try{S.hubWorks=S.hubSt.ver>=5?(await hubGet(S.hub,{a:'works'})).works:null;}catch(e){S.hubWorks=null;}$('hubBox').innerHTML=adminHtml();}
   catch(e){S.hubSt=null;$('hubBox').innerHTML=adminHtml();$('hMsg').className='warn';$('hMsg').textContent=e.message;}
 }
 async function loadSub(id,name){
@@ -1916,6 +2238,10 @@ $('hubBox').addEventListener('click',async e=>{
   }
   if(b.dataset.dsub){if(!confirm(`${b.dataset.what} 제출을 지울까요?\n지우면 그 반은 이전 제출(있으면)이나 ‘미제출’로 돌아갑니다. 드라이브의 파일은 남아 있습니다.`))return;
     b.disabled=true;try{S.hubSt=await hubPost(S.hub,{a:'delSub',rid:b.dataset.dsub});$('hubBox').innerHTML=adminHtml();$('hMsg').className='mut';$('hMsg').textContent='제출을 지웠습니다.';}catch(err){b.disabled=false;$('hMsg').className='warn';$('hMsg').textContent=err.message;}return;}
+  if(b.dataset.wload){if(S.students.length&&!confirm('지금 작업을 지우고 저장된 분반 작업을 불러올까요?\n(지금 작업을 남기려면 먼저 분반 결과 화면에서 ‘드라이브에 작업 저장’을 누르세요.)'))return;
+    b.disabled=true;b.textContent='불러오는 중…';try{const j=await hubGet(S.hub,{a:'work',id:b.dataset.wload}),w=JSON.parse(j.json);workLoad(w);$('hMsg').className='mut';$('hMsg').textContent=`저장된 분반 작업(${workDesc(w)})을 불러왔습니다.${w.fin?' 분반 결과 탭에서 이어서 고칠 수 있습니다.':''}`;if(w.fin)showTab('res');}
+    catch(err){b.disabled=false;b.textContent='불러오기';$('hMsg').className='warn';$('hMsg').textContent='불러오지 못했습니다: '+err.message;}return;}
+  if(b.dataset.wfile){b.disabled=true;try{const j=await hubGet(S.hub,{a:'file',id:b.dataset.wfile});await saveBlob(new Blob([bytesOf(j.b64)]),b.dataset.name||j.name);}catch(err){$('hMsg').className='warn';$('hMsg').textContent=err.message;}b.disabled=false;return;}
   if(b.dataset.lsub){b.disabled=true;$('hMsg').className='mut';$('hMsg').textContent='제출함에 내는 중…';
     try{const m=await submitLocal(b.dataset.lsub);$('hMsg').className='mut';$('hMsg').textContent=m;}
     catch(err){b.disabled=false;$('hMsg').className='warn';$('hMsg').textContent=err.message;}return;}
@@ -2196,6 +2522,10 @@ $('bSample').onclick=()=>{
   const av=[by(1,'남',0),by(Math.min(2,c.cur),'남',2),by(Math.min(3,c.cur),'남',4)].filter(Boolean);if(av.length>=2)S.groups.push({kind:'avoid',name:'가',ids:av.map(x=>x.id),mode:'split',why:'예시',src:'manual'});
   renderConds();S.res=null;lockRes();
 };
+// 다시 열면 지난 작업 이어서 하기 (담임 선생님 화면 제외)
+setTimeout(()=>{if(new URLSearchParams(location.search).get('t')||document.body.classList.contains('tmode')){return;}
+  let w=null;try{w=JSON.parse(localStorage.getItem(WK)||'null');}catch(e){}
+  if(w&&w.app==='bunban'&&(w.students||[]).length)workLoad(w);else wkReady=true;},0);
 }
 </script>
 </body>
