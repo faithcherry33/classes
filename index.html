@@ -519,6 +519,8 @@ body.tmode .desk,body.tmode #flow{display:none}
     <ul>
      <li>반별 제출 현황, 파일 미리보기(마우스 올리기), 선생님들이 넣은 그룹(사유 포함)을 봅니다.</li>
      <li><b>제출된 파일 모두 불러오기</b>로 파일과 그룹을 한 번에 가져옵니다.</li>
+     <li><b>학년부장 반</b>: 이 화면에서 올리거나 직접 입력한 자료는 이 컴퓨터에서만 쓰입니다. 담임 화면 현황에도 보이게 하려면 <b>내 반 제출하기 (담임 화면 열기)</b>로 제출하고, 배정 조건 탭의 그룹은 <b>배정 조건의 그룹을 공동 목록에 올리기</b>를 누르세요.</li>
+     <li>반을 잘못 고른 제출은 표의 <b>삭제</b>로 지웁니다(드라이브 파일은 남음). 삭제 버튼이 없으면 제출함 코드를 새 버전으로 바꾸세요.</li>
      <li>코드를 바꿔야 할 때: <b>제출함 코드 다시 보기</b> → 붙여 넣기 → 배포 관리 → 수정 → 새 버전 → 배포(주소·링크 그대로).</li>
      <li>공용 컴퓨터라면 작업 후 <b>이 컴퓨터에서 연결 끊기</b>를 누르세요.</li>
     </ul>
@@ -528,7 +530,8 @@ body.tmode .desk,body.tmode #flow{display:none}
     <ol>
      <li><b>반</b>과 <b>제출자 이름</b>을 고르고 적습니다.</li>
      <li>자료 넣기: <b>웹에서 바로 입력</b>(명렬 → 남녀 분리 → 점수 → 적용) 또는 <b>엑셀 파일 올리기</b>(‘우리 반 빈 양식 받기’로 받은 양식).</li>
-     <li>‘제출할 내용’에서 남·여 인원을 확인하고 <b>학년부장 선생님께 제출</b>을 누릅니다. 다시 제출하면 마지막 파일이 쓰입니다.</li>
+     <li>‘제출할 내용’에서 남·여 인원을 확인하고 <b>학년부장 선생님께 제출</b>을 누릅니다. 다시 제출하면 마지막 파일이 쓰입니다. 엑셀의 같은 반 피하기·쌍생아 시트에 적은 그룹은 공동 목록에도 함께 올라갑니다.</li>
+     <li>반을 잘못 골라 냈다면: ‘반별 제출 현황’에서 내가 낸 줄의 <b>삭제</b> → 위에서 바른 반 선택(웹 입력 내용이 그 반으로 옮겨짐) → <b>적용</b> → 다시 제출. 다른 선생님의 제출이 안 보이면 <b>새로 고침</b>을 누르세요.</li>
      <li><b>같은 반 피하기 · 쌍생아 (학년 공동)</b>: 다른 선생님이 넣은 그룹을 확인하고 빠진 것만 넣습니다. 이미 있는 짝은 막거나 알려 주고, 내가 넣은 것만 고치거나 지울 수 있습니다. 사유는 학년부장 선생님만 봅니다.</li>
     </ol>
     <p class="tip">예전 화면이 보이면 Ctrl + Shift + R로 새로 고침하세요.</p>
@@ -600,6 +603,16 @@ function doPost(e) {
         Number(b.boys) || 0, Number(b.girls) || 0, Number(b.total) || 0, String(b.summary || '')]);
       return out_({ok: true, time: new Date().toISOString()});
     }
+    if (b.a === 'delSub') {
+      var sh0 = sheet_(), v0 = sh0.getDataRange().getValues(), who0 = String(b.teacher || '').replace(/\s+/g, '');
+      for (var r0 = 1; r0 < v0.length; r0++) {
+        if (String(v0[r0][4]) !== String(b.rid) || v0[r0][9] === 'Y') continue;
+        if (role !== 'admin' && String(v0[r0][2]).replace(/\s+/g, '') !== who0) return out_({ok: false, error: 'owner'});
+        sh0.getRange(r0 + 1, 10).setValue('Y');
+        return out_(status_(role));
+      }
+      return out_({ok: false, error: 'nosub'});
+    }
     if (b.a === 'addGroup') {
       var members = clean_(b.members, b.teacher);
       if (members.length < 2) return out_({ok: false, error: 'members'});
@@ -649,16 +662,16 @@ function status_(role) {
   var rows = sheet_().getDataRange().getValues().slice(1);
   var latest = {}, count = {};
   rows.forEach(function (r) {
-    if (r[0] === '' || r[0] === null) return;
+    if (r[0] === '' || r[0] === null || r[9] === 'Y') return;
     var cls = Number(r[1]) || 0;
     count[cls] = (count[cls] || 0) + 1;
     latest[cls] = {cls: cls, time: new Date(r[0]).toISOString(), teacher: String(r[2]), name: String(r[3]),
-      boys: Number(r[5]) || 0, girls: Number(r[6]) || 0, total: Number(r[7]) || 0, summary: String(r[8] || '')};
+      boys: Number(r[5]) || 0, girls: Number(r[6]) || 0, total: Number(r[7]) || 0, summary: String(r[8] || ''), rid: String(r[4])};
     if (role === 'admin') latest[cls].id = String(r[4]);
   });
   var subs = Object.keys(latest).map(function (k) { latest[k].count = count[k]; return latest[k]; });
   var cfg = PropertiesService.getScriptProperties().getProperty('CONFIG');
-  var res = {ok: true, ver: 2, role: role, config: cfg ? JSON.parse(cfg) : null, subs: subs};
+  var res = {ok: true, ver: 3, role: role, config: cfg ? JSON.parse(cfg) : null, subs: subs};
   if (role === 'admin') {
     res.sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
     res.folderUrl = folder_().getUrl();
@@ -674,7 +687,7 @@ function sheet_() {
   var sh = ss.getSheetByName('제출 기록');
   if (!sh) {
     sh = ss.insertSheet('제출 기록');
-    sh.appendRow(['제출 시각', '반(0=공통)', '제출자', '파일 이름', '드라이브 파일 ID', '남', '여', '계', '요약']);
+    sh.appendRow(['제출 시각', '반(0=공통)', '제출자', '파일 이름', '드라이브 파일 ID', '남', '여', '계', '요약', '삭제(Y)']);
   }
   return sh;
 }
@@ -1746,15 +1759,18 @@ function adminHtml(){
   const rows=[...Array(c.cur)].map((_,i)=>i+1).concat([0]).map(k=>{
     const x=st&&st.subs.find(v=>Number(v.cls)===k);
     let pk='';if(x){let sm=[];try{sm=JSON.parse(x.summary||'[]');}catch(e){}pk=prevKey(`<h5>${esc(x.name)}</h5>`+sumTable(sm.length?sm:(x.total?[{cls:k,b:x.boys,g:x.girls,tags:{}}]:[]),`제출 ${x.count}회째 · ${new Date(x.time).toLocaleString('ko-KR')}`));}
-    return `<tr><td>${k?`${c.grade}-${k}반`:'공통 <span class="mut">(같은 반 피하기·쌍생아)</span>'}</td>${x?`<td class="ok">✔ 제출</td><td><span class="fn" tabindex="0" data-prev="${pk}">${esc(x.name)}</span></td><td>${esc(x.teacher||'')}</td><td>${new Date(x.time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td><button class="ghost" data-load="${esc(x.id)}" data-name="${esc(x.name)}">불러오기</button></td>`:`<td class="no">${k?'미제출':'—'}</td><td colspan="4"></td>`}</tr>`;}).join('');
+    return `<tr><td>${k?`${c.grade}-${k}반`:'공통 <span class="mut">(같은 반 피하기·쌍생아)</span>'}</td>${x?`<td class="ok">✔ 제출</td><td><span class="fn" tabindex="0" data-prev="${pk}">${esc(x.name)}</span></td><td>${esc(x.teacher||'')}</td><td>${new Date(x.time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td><button class="ghost" data-load="${esc(x.id)}" data-name="${esc(x.name)}">불러오기</button>${st.ver>=3?` <button class="ghost" data-dsub="${esc(x.rid||x.id)}" data-what="${esc((k?c.grade+'-'+k+'반':'공통')+' · '+x.name+' ('+(x.teacher||'')+')')}" style="color:var(--red);border-color:var(--red)">삭제</button>`:''}</td>`:`<td class="no">${k?'미제출':'—'}</td><td colspan="4"></td>`}</tr>`;}).join('');
   const n=st?st.subs.filter(v=>Number(v.cls)>0&&Number(v.cls)<=c.cur).length:0;$('nHub').textContent=st?`${n}/${c.cur}`:'';
   const tl=linkFor('teacher'),al=linkFor('admin');
   return `<div class="hubbar">${st?`<a href="${esc(st.sheetUrl||'#')}" target="_blank" rel="noopener">구글 시트 열기</a><a href="${esc(st.folderUrl||'#')}" target="_blank" rel="noopener">드라이브 폴더 열기</a>`:''}
       <button class="ghost" id="hRefresh">새로 고침</button><button id="hLoadAll" ${n||(st&&st.subs.length)||(S.hubGroups&&S.hubGroups.length)?'':'disabled'}>제출된 파일 모두 불러오기</button></div>
     <p class="mut" id="hMsg">${st?`${n}/${c.cur}개 반 제출`:'제출 현황을 불러오는 중…'}</p>
     <div class="scroll"><table class="hub"><tr><th>반</th><th>상태</th><th>파일 (마우스를 올리면 인원)</th><th>제출자</th><th>시각</th><th></th></tr>${rows}</table></div>
-    ${st&&st.ver!==2?`<p class="warn" style="margin-top:10px">제출함 코드가 예전 버전이라 ‘같은 반 피하기·쌍생아 공동 입력’이 꺼져 있습니다. 아래 ‘제출함 코드 다시 보기’의 코드로 Apps Script를 바꾸고 <b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</b>를 눌러 주세요. 웹 앱 주소와 링크는 그대로입니다.</p>`:''}
+    ${st&&st.ver<3?`<p class="warn" style="margin-top:10px">제출함 코드가 예전 버전이라 ${st.ver<2?'‘같은 반 피하기·쌍생아 공동 입력’과 ':''}‘잘못 낸 제출 삭제’가 꺼져 있습니다. 아래 ‘제출함 코드 다시 보기’의 코드로 Apps Script를 바꾸고 <b>배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포</b>를 눌러 주세요. 웹 앱 주소와 링크는 그대로입니다.</p>`:''}
     ${S.hubGroups?`<h3 class="sub">선생님들이 넣은 같은 반 피하기 · 쌍생아</h3><div class="scroll"><table class="hub"><tr><th>종류</th><th>학생</th><th>사유</th><th>입력</th></tr>${S.hubGroups.map(g=>`<tr><td>${g.kind==='avoid'?'같은 반 피하기':'쌍생아 · '+(g.mode==='together'?'합반':'분리')} ${esc(gLabel(g,S.hubGroups))}</td><td>${g.members.map(m=>`${c.grade}-${m.cls} ${esc(m.name)}`).join(', ')}</td><td>${esc(g.why||'')}</td><td>${esc(g.by||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">아직 없습니다.</td></tr>'}</table></div><p class="mut">‘제출된 파일 모두 불러오기’를 누르면 배정 조건에 함께 들어갑니다. 고치거나 지우려면 구글 시트의 ‘같은 반 피하기·쌍생아’ 탭에서 삭제(Y) 칸에 Y를 적으세요.</p>`:''}
+    <h3 class="sub">학년부장 반 제출 · 그룹 함께 보기</h3>
+    <p class="mut">이 화면에서 올리거나 직접 입력한 자료는 이 컴퓨터에서만 쓰입니다. 담임 선생님 화면의 제출 현황과 공동 목록에 보이게 하려면 아래를 이용하세요.</p>
+    <div class="row2"><button class="ghost" id="hOwn" ${tl?'':'disabled'}>내 반 제출하기 (담임 화면 열기)</button><button class="ghost" id="hShare" ${st&&st.ver>=2?'':'disabled'}>배정 조건의 그룹을 공동 목록에 올리기</button></div>
     <h3 class="sub">선생님들께 보낼 링크</h3>
     <div class="row2"><label class="mut" style="flex:1 1 100%">이 프로그램을 올린 주소 (GitHub Pages 주소)</label><input type="text" id="hBase" value="${esc(o.base||baseUrl())}" placeholder="예: https://아이디.github.io/bunban/"><button class="ghost" id="hBaseSave">적용</button></div>
     ${tl?`<div class="linkbox"><b>담임 선생님용 링크 — 단체 메시지로 보내세요</b><div class="row2"><input id="hTL" readonly value="${esc(tl)}"><button data-copy="hTL">복사</button></div><p class="mut">이 링크로는 제출만 할 수 있고, 다른 반 학생 명단은 볼 수 없습니다.</p></div>
@@ -1786,6 +1802,13 @@ $('hubBox').addEventListener('click',async e=>{
     catch(err){m.className='warn';m.textContent=err.message;b.disabled=false;}
     return;
   }
+  if(b.dataset.dsub){if(!confirm(`${b.dataset.what} 제출을 지울까요?\n지우면 그 반은 이전 제출(있으면)이나 ‘미제출’로 돌아갑니다. 드라이브의 파일은 남아 있습니다.`))return;
+    b.disabled=true;try{S.hubSt=await hubPost(S.hub,{a:'delSub',rid:b.dataset.dsub});$('hubBox').innerHTML=adminHtml();$('hMsg').className='mut';$('hMsg').textContent='제출을 지웠습니다.';}catch(err){b.disabled=false;$('hMsg').className='warn';$('hMsg').textContent=err.message;}return;}
+  if(b.id==='hOwn'){const u=linkFor('teacher');if(u)window.open(u,'_blank','noopener');return;}
+  if(b.id==='hShare'){const L=localGroups();if(!L.length){$('hMsg').className='warn';$('hMsg').textContent='배정 조건 탭에 올릴 그룹(학생 2명 이상)이 없습니다.';return;}
+    b.disabled=true;$('hMsg').className='mut';$('hMsg').textContent='공동 목록에 올리는 중…';
+    try{const sg=await shareGroups(L,'학년부장');S.hubGroups=sg.groups;$('hubBox').innerHTML=adminHtml();$('hMsg').className='mut';$('hMsg').textContent=sg.added?`그룹 ${sg.added}개를 공동 목록에 올렸습니다.${sg.same?` (${sg.same}개는 이미 있음)`:''} 담임 선생님 화면에도 보입니다.`:'배정 조건의 그룹이 모두 이미 공동 목록에 있습니다.';}
+    catch(err){b.disabled=false;$('hMsg').className='warn';$('hMsg').textContent=err.message;}return;}
   if(b.id==='hRefresh'){S.hubSt=null;$('hMsg').textContent='새로 고치는 중…';refreshHub();return;}
   if(b.id==='hBaseSave'){const o=lsGet()||{};lsSet({...o,base:$('hBase').value.trim()});$('hubBox').innerHTML=adminHtml();return;}
   if(b.id==='hShowCode'){const o=lsGet()||{};const box=$('hCodeBox');if(!o.akey||!o.tkey){box.innerHTML='<p class="warn">이 컴퓨터에는 처음 만든 열쇠가 저장되어 있지 않습니다. 처음 제출함 코드를 만든 컴퓨터에서 열어 주세요.</p>';return;}S.setup={akey:o.akey,tkey:o.tkey};box.innerHTML=`<p class="mut">열쇠가 같은 코드입니다. Apps Script에 통째로 바꿔 붙여 넣고 새 버전으로 배포하면 링크는 그대로 쓸 수 있습니다.</p><textarea class="code" id="hCode" readonly>${esc(codeGs())}</textarea><button id="hCopy">복사</button>`;return;}
@@ -1803,6 +1826,27 @@ $('hubBox').addEventListener('click',async e=>{
     b.disabled=false;return;
   }
 });
+async function shareGroups(list,who){
+  let cur=[];try{cur=(await hubGet(S.hub,{a:'groups'})).groups||[];}catch(e){if(/action/.test(e.message))throw new Error('제출함 코드가 예전 버전이라 그룹을 공동 목록에 올릴 수 없습니다.');throw e;}
+  let added=0,same=0;
+  for(const g of list){
+    const ms=[];for(const m of g.members){const x={cls:+m.cls,name:nm2(m.name)};if(x.cls>0&&x.name&&!ms.some(y=>mKey(y)===mKey(x)))ms.push(x);}
+    if(ms.length<2)continue;
+    const covered=cur.some(h=>h.kind===g.kind&&(g.kind!=='twin'||h.mode===(g.mode==='together'?'together':'split'))&&ms.every(m=>h.members.some(y=>mKey(y)===mKey(m))));
+    if(covered){same++;continue;}
+    const j=await hubPost(S.hub,{a:'addGroup',teacher:who,kind:g.kind,mode:g.mode==='together'?'together':'split',members:ms,why:g.kind==='avoid'?(g.why||''):''});
+    cur=j.groups||cur;added++;
+  }
+  return {added,same,groups:cur};
+}
+function pendToGroups(pend){
+  const m=new Map();
+  for(const p of pend){const k=p.kind+'\u0001'+p.gname;if(!m.has(k))m.set(k,{kind:p.kind,mode:'',why:'',members:[]});const g=m.get(k);g.members.push({cls:p.cls,name:p.name});if(p.mode==='together')g.mode='together';if(p.why&&!g.why)g.why=p.why;}
+  return [...m.values()];
+}
+function localGroups(){
+  return S.groups.filter(g=>g.src!=='hub'&&g.ids.length>=2).map(g=>({kind:g.kind,mode:g.mode,why:g.why||'',members:g.ids.map(find).filter(Boolean).map(x=>({cls:x.cls,name:x.name}))}));
+}
 function pushHubGroups(){
   if(!S.hubGroups)return 0;
   S.groups=S.groups.filter(g=>!(g.src==='hub'&&String(g.fname||'').startsWith('hub:')));
@@ -1828,7 +1872,8 @@ function teacherView(){
 function renderTeacher(){
   const c=cfg(),st=S.tst,mine=+((lsGet()||{}).tcls||0);
   const opt=[...Array(c.cur)].map((_,i)=>`<option value="${i+1}"${mine===i+1?' selected':''}>${c.grade}-${i+1}반</option>`).join('')+`<option value="0"${mine===0&&(lsGet()||{}).tcls==='0'?' selected':''}>공통 (같은 반 피하기·쌍생아만)</option>`;
-  const stRows=[...Array(c.cur)].map((_,i)=>i+1).map(k=>{const x=st.subs.find(v=>Number(v.cls)===k);return `<tr><td>${c.grade}-${k}반</td>${x?`<td class="done">✔ 제출 (${x.total}명)</td><td>${esc(x.teacher||'')}</td><td>${new Date(x.time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td>`:'<td class="warn">아직</td><td></td><td></td>'}</tr>`;}).join('');
+  const meW=nm2((lsGet()||{}).twho||'');
+  const stRows=[...Array(c.cur)].map((_,i)=>i+1).map(k=>{const x=st.subs.find(v=>Number(v.cls)===k);const del=x&&st.ver>=3&&x.rid&&meW&&nm2(x.teacher)===meW?`<button class="ghost" data-tdsub="${esc(x.rid)}" data-cls="${k}" style="color:var(--red);border-color:var(--red);font-size:13px;padding:2px 8px">삭제</button>`:'';return `<tr><td>${c.grade}-${k}반</td>${x?`<td class="done">✔ 제출 (${x.total}명)</td><td>${esc(x.teacher||'')}</td><td>${new Date(x.time).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${del}</td>`:'<td class="warn">아직</td><td></td><td></td><td></td>'}</tr>`;}).join('');
   $('tview').innerHTML=`
   <section class="blk2"><h2>분반 기준 자료 제출</h2><p>${esc(c.school)} · ${c.year}학년도 ${c.grade}학년 · 점수 항목: ${esc(c.items.join(', '))}${c.tie?` (+ 동점 시 ${esc(c.tie)})`:''}</p><p class="mut">여기서 제출한 파일은 학년부장 선생님께만 전달됩니다. 다른 반 자료는 보이지 않습니다.</p></section>
   <section class="blk2"><h2>우리 반과 제출자</h2><div class="fg"><label>반<select id="tCls">${opt}</select></label><label>제출자 이름<input type="text" id="tWho" value="${esc((lsGet()||{}).twho||'')}" placeholder="예: 김OO"></label></div>
@@ -1842,7 +1887,7 @@ function renderTeacher(){
     <div id="tPrev"><p class="mut">${S.tm==='file'?'파일을 올리면':'점수를 넣고 ‘적용’을 누르면'} 여기에 남·여 인원이 나옵니다.</p></div></section>
   <section class="blk2"><button class="big" id="tSend" disabled>학년부장 선생님께 제출</button><p id="tMsg" class="mut" style="margin-top:6px">파일을 올리면 내용을 확인한 뒤 제출할 수 있습니다.</p></section>
   <section class="blk2"><h2>같은 반 피하기 · 쌍생아 (학년 공동)</h2><p class="mut">모든 담임 선생님이 함께 보는 목록입니다. 다른 선생님이 이미 넣은 것은 다시 넣지 않아도 됩니다. 넣는 즉시 저장되며, 내가 넣은 것만 고치거나 지울 수 있습니다. 사유는 학년부장 선생님만 봅니다.</p><div id="tGroups"></div></section>
-  <section class="blk2"><h2>반별 제출 현황</h2><div class="scroll"><table class="hub"><tr><th>반</th><th>상태</th><th>제출자</th><th>시각</th></tr>${stRows}</table></div><p class="mut">같은 반을 다시 제출하면 가장 마지막 파일이 쓰입니다.</p></section>`;
+  <section class="blk2"><h2>반별 제출 현황 <button class="ghost" id="tRefresh" style="float:right;font-size:13px">새로 고침</button></h2><div class="scroll"><table class="hub"><tr><th>반</th><th>상태</th><th>제출자</th><th>시각</th><th></th></tr>${stRows}</table></div><p class="mut">같은 반을 다시 제출하면 가장 마지막 파일이 쓰입니다. 반을 잘못 골라 냈다면 내가 낸 줄의 ‘삭제’를 누르고, 바른 반을 골라 다시 제출하세요.</p></section>`;
   renderTGroups();if(S.tg===null)loadTGroups();
   S.tEntry=makeEntry($('tEntry'),{getCls:()=>+$('tCls').value,onStale:()=>{if(S.tm!=='file'&&S.tfile){S.tfile=null;$('tSend').disabled=true;$('tPrev').innerHTML='<p class="mut">내용이 바뀌었습니다. 서식 1 표에서 ‘적용’을 다시 누르면 제출할 수 있습니다.</p>';}},onApply:(buf,name)=>{S.tfile={name,buf,parsed:parseBook(buf.slice(0),name)};showTeacherPrev();$('tMsg').className='mut';$('tMsg').textContent='내용이 맞으면 제출을 누르세요.';}});
   if(S.tfile)showTeacherPrev();
@@ -1866,6 +1911,11 @@ $('tview').addEventListener('click',async e=>{
   const b=e.target.closest('button, #tDrop');if(!b)return;
   if(b.closest('#tMode')){S.tm=b.dataset.m;[...$('tMode').children].forEach(x=>x.classList.toggle('on',x===b));$('tEntry').hidden=S.tm==='file';$('tFileBox').hidden=S.tm!=='file';S.tfile=null;$('tSend').disabled=true;$('tPrev').innerHTML=`<p class="mut">${S.tm==='file'?'파일을 올리면':'점수를 넣고 ‘적용’을 누르면'} 여기에 남·여 인원이 나옵니다.</p>`;return;}
   if(b.closest('#tEntry'))return;
+  if(b.dataset.tdsub){const k=+b.dataset.cls,c=cfg();if(!confirm(`${c.grade}-${k}반에 낸 제출을 지울까요?`))return;
+    b.disabled=true;try{S.tst=await hubPost(S.hub,{a:'delSub',rid:b.dataset.tdsub,teacher:$('tWho').value.trim()||(lsGet()||{}).twho||''});S.tDel=k;const keep=S.tfile;renderTeacher();S.tfile=keep;
+      $('tMsg').className='done';$('tMsg').textContent=`${c.grade}-${k}반 제출을 지웠습니다. 위에서 바른 반을 고르면 웹에서 입력한 내용이 그 반으로 옮겨집니다. 서식 1 표에서 ‘적용’을 누른 뒤 다시 제출하세요.`;}
+    catch(err){b.disabled=false;$('tMsg').className='warn';$('tMsg').textContent=/owner/.test(err.message)?'내가 낸 제출만 지울 수 있습니다 (제출자 이름이 같아야 합니다).':err.message;}return;}
+  if(b.id==='tRefresh'){b.disabled=true;b.textContent='불러오는 중…';try{S.tst=await hubGet(S.hub,{a:'status'});S.tg=null;const keep=S.tfile;renderTeacher();S.tfile=keep;if(keep)showTeacherPrev();}catch(err){b.disabled=false;b.textContent='새로 고침';$('tMsg').className='warn';$('tMsg').textContent=err.message;}return;}
   if(b.id==='tDrop'){$('tFile').click();return;}
   if(b.id==='tTpl'){const c=cfg(),k=+$('tCls').value,ms=k?[F1(k,true)]:[];ms.push(pairModel('avoid'),pairModel('twin'));ms.guide=guideModel();saveWb(ms,`${c.year+1}학년도_분반기준자료_${c.grade}학년${k?'_'+k+'반':'_공통'}.xlsx`);return;}
   if(b.id==='tSend'){
@@ -1876,12 +1926,17 @@ $('tview').addEventListener('click',async e=>{
     try{
       const boys=me.reduce((a,x)=>a+x.b,0),girls=me.reduce((a,x)=>a+x.g,0);
       const res=await hubPost(S.hub,{a:'submit',cls,teacher:who,name:S.tfile.name,b64:b64of(S.tfile.buf),boys,girls,total:boys+girls,summary:JSON.stringify(rows)});
+      let gm='';
+      if(r.pend.length){try{const sg=await shareGroups(pendToGroups(r.pend),who);S.tg=sg.groups;S.tgOld=false;gm=sg.added?` 파일의 같은 반 피하기·쌍생아 그룹 ${sg.added}개를 공동 목록에 올렸습니다.`:sg.same?' 파일의 그룹은 이미 공동 목록에 있습니다.':'';}catch(e){gm=' (그룹을 공동 목록에 올리지 못했습니다: '+e.message+')';}}
       S.tst=await hubGet(S.hub,{a:'status'});S.tfile=null;renderTeacher();
-      $('tMsg').className='done';$('tMsg').textContent=`제출했습니다 (${new Date(res.time).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}). 고칠 게 있으면 다시 제출하면 됩니다.`;
+      $('tMsg').className='done';$('tMsg').textContent=`제출했습니다 (${new Date(res.time).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}).${gm} 고칠 게 있으면 다시 제출하면 됩니다.`;
     }catch(err){$('tMsg').className='warn';$('tMsg').textContent=err.message;b.disabled=false;}
   }
 });
-$('tview').addEventListener('change',e=>{if(e.target.id==='tFile'&&e.target.files[0]){takeTeacherFile(e.target.files[0]);e.target.value='';}else if(e.target.id==='tCls'){if(S.tEntry){if(S.tm!=='file'){S.tfile=null;$('tSend').disabled=true;}S.tEntry.reload();}if(S.tfile)showTeacherPrev();}});
+$('tview').addEventListener('change',e=>{if(e.target.id==='tFile'&&e.target.files[0]){takeTeacherFile(e.target.files[0]);e.target.value='';}else if(e.target.id==='tCls'){if(S.tDel&&S.tm!=='file'&&S.hub){const c=cfg(),pre=`bunban-entry-${String(S.hub.id).slice(0,10)}-${c.grade}-`,to=+e.target.value;
+      try{const src=localStorage.getItem(pre+S.tDel),dst=JSON.parse(localStorage.getItem(pre+to)||'null');const empty=!dst||!(dst.rows||[]).some(r=>String(r.name||'').trim());
+        if(to&&to!==S.tDel&&src&&empty){localStorage.setItem(pre+to,src);$('tMsg').className='done';$('tMsg').textContent=`${c.grade}-${S.tDel}반에 입력했던 내용을 ${c.grade}-${to}반으로 옮겼습니다. 확인하고 ‘적용’을 누른 뒤 제출하세요.`;S.tDel=0;}}catch(err){}}
+    if(S.tEntry){if(S.tm!=='file'){S.tfile=null;$('tSend').disabled=true;}S.tEntry.reload();}if(S.tfile)showTeacherPrev();}});
 $('tview').addEventListener('keydown',e=>{if(e.target.id==='tDrop'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('tFile').click();}});
 $('tview').addEventListener('dragover',e=>{if(e.target.closest('#tDrop')){e.preventDefault();e.target.closest('#tDrop').classList.add('over');}});
 $('tview').addEventListener('dragleave',e=>{const d=e.target.closest('#tDrop');if(d)d.classList.remove('over');});
